@@ -52,6 +52,8 @@
   button[aria-pressed="true"]:not(.primary), button[aria-checked="true"] { border-color: var(--fg); }
   button:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
   .fallback[hidden] { display: none; }
+  body.render header, body.render .controls, body.render .say { display: none; }
+  html:has(body.render), body.render { background: transparent; }
   .fallback { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px; color: var(--fg2); }
 </style>
 
@@ -116,7 +118,7 @@ controls.target.set(0, -0.55, 0);
 Object.assign(controls, { enableZoom: false, enablePan: false, enableDamping: true, minPolarAngle: 0.75, maxPolarAngle: 1.7 });
 
 /* ---------------------------------------------------------------- lights */
-scene.add(new THREE.HemisphereLight(0xffffff, 0xd8ccff, 0.55));
+scene.add(new THREE.HemisphereLight(0xffffff, 0xd8ccff, 0.4));
 const key = new THREE.DirectionalLight(0xfff2ec, 2.3);
 key.position.set(3, 6, 4.5);
 key.castShadow = true;
@@ -126,7 +128,7 @@ key.shadow.radius = 10;
 key.shadow.bias = -0.0004;
 key.shadow.normalBias = 0.02;
 scene.add(key);
-const rim = new THREE.DirectionalLight(0xc7b8ff, 2.0);
+const rim = new THREE.DirectionalLight(0xc7b8ff, 1.5);
 rim.position.set(-4, 3, -4.5);
 scene.add(rim);
 const fill = new THREE.DirectionalLight(0xffc4e4, 0.55);
@@ -134,16 +136,16 @@ fill.position.set(-3.5, 0, 3.5);
 scene.add(fill);
 
 /* ------------------------------------------------------------ materials */
-const SKIN_LO = new THREE.Color('#ff4fae');   // magenta: lower body
-const SKIN_HI = new THREE.Color('#ff8ccb');   // lighter pink: crown
-const SKIN_TOP = new THREE.Color('#d9c8ff');  // a lavender kiss on top
+const SKIN_LO = new THREE.Color('#d70f86');   // deep magenta: lower body
+const SKIN_HI = new THREE.Color('#ff4fb2');   // lighter pink: crown
+const SKIN_TOP = new THREE.Color('#b99aff');  // a lavender kiss on top
 const UNDER = new THREE.Color('#cdbdff');     // lavender underside
 const SUCK = new THREE.Color('#b7a2ff');
 const headColorAt = (y, out = new THREE.Color()) => {
   out.copy(SKIN_LO).lerp(SKIN_HI, THREE.MathUtils.smoothstep(y, -0.75, 0.6));
-  return out.lerp(SKIN_TOP, 0.55 * THREE.MathUtils.smoothstep(y, 0.55, 1.0));
+  return out.lerp(SKIN_TOP, 0.35 * THREE.MathUtils.smoothstep(y, 0.6, 1.0));
 };
-const skinProps = { roughness: 0.4, clearcoat: 0.45, clearcoatRoughness: 0.35, sheen: 0.8, sheenColor: new THREE.Color('#ffe6f4'), sheenRoughness: 0.55 };
+const skinProps = { roughness: 0.34, clearcoat: 0.7, clearcoatRoughness: 0.22, sheen: 0.25, sheenColor: new THREE.Color('#ffd0ea'), sheenRoughness: 0.6, envMapIntensity: 0.75 };
 const skin = new THREE.MeshPhysicalMaterial({ vertexColors: true, ...skinProps });
 
 /* ----------------------------------------------------------------- body */
@@ -180,7 +182,7 @@ const shine = new THREE.MeshBasicMaterial({ color: 0xffffff });
 const eyes = [-1, 1].map((sx) => {
   const dir = new THREE.Vector3(0.44 * sx, -0.1, 0.9).normalize();
   const socket = new THREE.Group();
-  socket.position.copy(dir.clone().multiplyScalar(0.79));
+  socket.position.copy(dir.clone().multiplyScalar(0.8));
   socket.lookAt(dir.clone().multiplyScalar(4));
   const lidMat = new THREE.MeshPhysicalMaterial({ color: headColorAt(socket.position.y * 0.82), ...skinProps });
 
@@ -200,17 +202,12 @@ const eyes = [-1, 1].map((sx) => {
   // upper lid's pivot also rolls about z to tilt (fierce / sleepy) without any eyebrows.
   const LID_R = EYE_R * 1.07;
   const upper = new THREE.Mesh(new THREE.SphereGeometry(LID_R, 64, 24, 0, Math.PI * 2, 0, Math.PI / 2), lidMat);
-  const lower = new THREE.Mesh(new THREE.SphereGeometry(LID_R, 64, 24, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), lidMat);
   const upperPivot = new THREE.Group(); upperPivot.add(upper);
-  const lowerPivot = new THREE.Group(); lowerPivot.add(lower);
-  // Puffy skin rim where the eye meets the head.
-  const rimRing = new THREE.Mesh(new THREE.TorusGeometry(EYE_R * 0.98, 0.055, 20, 64), lidMat);
-  rimRing.position.z = EYE_R * 0.38;
 
-  socket.add(ball, look, h1, h2, upperPivot, lowerPivot, rimRing);
-  [ball, upper, lower, rimRing].forEach((m) => (m.castShadow = true));
+  socket.add(ball, look, h1, h2, upperPivot);
+  [ball, upper].forEach((m) => (m.castShadow = true));
   body.add(socket);
-  return { sx, look, upper, lower, upperPivot, lowerPivot, irisCap, pupilCap, size: 1 };
+  return { sx, look, upper, upperPivot, irisCap, pupilCap, size: 1 };
 });
 
 /** Iris/pupil size lives on the eyeball's surface: rebuild the caps (cheap) when the size changes. */
@@ -224,7 +221,7 @@ function setIris(e, size) {
   e.pupilCap.geometry = new THREE.SphereGeometry(EYE_R * 1.008, 48, 16, 0, Math.PI * 2, 0, 0.42 * s * s);
 }
 
-// Freckles and blush, like a painted toy.
+// Two freckles, like a painted toy.
 const decal = (color, opacity, r, d) => {
   const m = new THREE.Mesh(new THREE.CircleGeometry(r, 32), new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false }));
   const p = d.clone().normalize();
@@ -233,10 +230,8 @@ const decal = (color, opacity, r, d) => {
   body.add(m);
   return m;
 };
-decal(0xff70bd, 0.55, 0.13, new THREE.Vector3(0.66, -0.3, 0.7));
-decal(0xff70bd, 0.55, 0.13, new THREE.Vector3(-0.66, -0.3, 0.7));
-decal(0xe0479c, 0.8, 0.026, new THREE.Vector3(0.55, 0.32, 0.77));
-decal(0xe0479c, 0.8, 0.02, new THREE.Vector3(0.62, 0.26, 0.72));
+decal(0xa80a68, 0.7, 0.026, new THREE.Vector3(0.55, 0.32, 0.77));
+decal(0xa80a68, 0.7, 0.02, new THREE.Vector3(0.62, 0.26, 0.72));
 
 // Mouth: a soft tube for the smile + a dark opening that grows for "oh" and "grr".
 const mouth = new THREE.Group();
@@ -389,11 +384,11 @@ const spring = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.exp(-6 * x) * Math.cos
 
 /** Face presets. upper/lower are lid angles (rad; negative upper = open). tilt rolls the upper lids. */
 const FACES = {
-  happy:     { upper: -1.05, lower: 0.62, tilt: 0,    pupil: 1.0,  smile: 1,    open: 0.05, w: 0.15, headTilt: 0 },
-  curious:   { upper: -1.3,  lower: 1.15, tilt: -0.15, pupil: 1.12, smile: 0.25, open: 0,    w: 0.09, headTilt: 0.2 },
-  sleepy:    { upper: -0.25, lower: 0.95, tilt: -0.12, pupil: 0.95, smile: 0.45, open: 0,    w: 0.12, headTilt: -0.08 },
-  surprised: { upper: -1.45, lower: 1.4,  tilt: 0,    pupil: 0.72, smile: 0,    open: 0.85, w: 0.07, headTilt: 0 },
-  fierce:    { upper: -0.5, lower: 0.78, tilt: 0.55, pupil: 0.82, smile: -0.5, open: 0.35, w: 0.17, headTilt: 0 },
+  happy:     { upper: -1.1, lower: 0, tilt: 0,    pupil: 1.0,  smile: 1,    open: 0.05, w: 0.15, headTilt: 0 },
+  curious:   { upper: -1.3,  lower: 0, tilt: -0.15, pupil: 1.12, smile: 0.25, open: 0,    w: 0.09, headTilt: 0.2 },
+  sleepy:    { upper: -0.25, lower: 0, tilt: -0.12, pupil: 0.95, smile: 0.45, open: 0,    w: 0.12, headTilt: -0.08 },
+  surprised: { upper: -1.45, lower: 0,  tilt: 0,    pupil: 0.72, smile: 0,    open: 0.85, w: 0.07, headTilt: 0 },
+  fierce:    { upper: -0.45, lower: 0, tilt: 0.55, pupil: 0.82, smile: -0.5, open: 0.35, w: 0.17, headTilt: 0 },
 };
 const face = { ...FACES.happy };
 let faceTarget = 'happy';
@@ -406,7 +401,8 @@ const ARM = {
 };
 const mixArm = (A, B, k) => ({ L: lerp(A.L, B.L, k), th0: lerp(A.th0, B.th0, k), a1: lerp(A.a1, B.a1, k), a2: lerp(A.a2, B.a2, k) });
 
-const DUR = { idle: 1.6, spin: 2.0, puff: 3.6, fierce: 4.0 };
+const SPEED = 1.55; // everything runs this much faster than the authored timing
+const DUR = { idle: 0.9, spin: 2.0 / SPEED, puff: 3.6 / SPEED, fierce: 4.0 / SPEED };
 const SAY = { spin: 'Friendly by default.', puff: 'Calm under pressure.', fierce: 'Fierce when it counts.' };
 const ACT_FACE = { spin: 'happy', puff: 'sleepy', fierce: 'fierce' };
 
@@ -489,15 +485,21 @@ faceBtns.forEach((b) => b.addEventListener('click', () => {
 const lookAt = new THREE.Vector2();
 addEventListener('pointermove', (e) => lookAt.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1));
 
+// Sprite-sheet hook: window.__ink.set(name, seconds, face) freezes a moment; "#render" hides UI.
+let ov = null;
+window.__ink = { set: (name, u, f) => { ov = { name, u, face: f }; } };
+if (/render/.test(location.hash)) document.body.classList.add('render');
+
 let lastSpin = 0, lastT = 0;
 function frame() {
-  const T = clock.getElapsedTime();
+  const T = ov ? ov.u : clock.getElapsedTime();
   const dt = Math.min(0.05, T - lastT); lastT = T;
-  if (!dbg && T - current.t0 > DUR[current.name]) next();
-  const name = dbg ? dbg[1] : current.name;
-  const u = dbg ? Number(dbg[2]) : T - current.t0;
+  if (!dbg && !ov && T - current.t0 > DUR[current.name]) next();
+  const name = ov ? ov.name : dbg ? dbg[1] : current.name;
+  const u = ov ? ov.u : dbg ? Number(dbg[2]) : T - current.t0;
   if (dbg) faceTarget = dbg[3] ?? ACT_FACE[name] ?? 'happy';
-  const p = pose(name, Math.min(u, DUR[name]));
+  if (ov) faceTarget = ov.face ?? ACT_FACE[name] ?? 'happy';
+  const p = pose(name, Math.min(u, DUR[name]) * (name === 'idle' ? 1 : SPEED));
   if (name !== 'idle' && SAY[name] && u > DUR[name] - 0.45) sayEl.classList.remove('on');
   const amp = calm ? 0.3 : 1;
   const spinVel = (p.spin - lastSpin) / Math.max(dt, 1e-3);
@@ -505,12 +507,11 @@ function frame() {
 
   // Face eases toward its target, then blinks on top.
   const F = FACES[faceTarget];
-  const k = dbg ? 1 : 1 - Math.exp(-dt * 10);
+  const k = dbg || ov ? 1 : 1 - Math.exp(-dt * 18);
   for (const key in F) face[key] += (F[key] - face[key]) * k;
-  const bl = calm || dbg || faceTarget === 'fierce' ? 0 : Math.max(0, 1 - Math.abs(((T + 0.7) % 3.6) - 0.09) / 0.09);
+  const bl = calm || dbg || ov || faceTarget === 'fierce' ? 0 : Math.max(0, 1 - Math.abs(((T + 0.7) % 3.6) - 0.09) / 0.09);
   eyes.forEach((e) => {
-    e.upper.rotation.x = lerp(face.upper, 0.14, bl);
-    e.lower.rotation.x = lerp(face.lower, -0.1, bl);
+    e.upper.rotation.x = lerp(face.upper, 1.5, bl);
     e.upperPivot.rotation.z = e.sx * face.tilt; // positive tilt = inner corners down (fierce)
     e.look.rotation.set(-lookAt.y * 0.18, lookAt.x * 0.25, 0);
     setIris(e, face.pupil);
@@ -560,11 +561,12 @@ function resize() {
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
   const dir = camera.position.clone().sub(controls.target).normalize();
-  camera.position.copy(controls.target).addScaledVector(dir, 10 * Math.max(1, 1.0 / camera.aspect));
+  camera.position.copy(controls.target).addScaledVector(dir, (/render/.test(location.hash) ? 12.5 : 10) * Math.max(1, 1.0 / camera.aspect));
   camera.updateProjectionMatrix();
 }
 new ResizeObserver(resize).observe(stage);
 resize();
-if (!calm && !dbg) { playingAll = true; playBtn.textContent = 'Pause'; playBtn.setAttribute('aria-pressed', 'true'); start(SEQ[0]); }
+if (/render/.test(location.hash)) floor.visible = false;
+if (!calm && !dbg && !/render/.test(location.hash)) { playingAll = true; playBtn.textContent = 'Pause'; playBtn.setAttribute('aria-pressed', 'true'); start(SEQ[0]); }
 requestAnimationFrame(frame);
 </script>

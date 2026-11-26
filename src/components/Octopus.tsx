@@ -1,8 +1,7 @@
-import { motion } from 'framer-motion'
 import { useEffect, useId, useRef } from 'react'
 import { useCalm } from '../design/prefs'
 
-/** Smooth closed path through points around (cx, cy) — Catmull-Rom → cubic Bézier. */
+/** Smooth closed path through points around (cx, cy), Catmull-Rom → cubic Bézier. */
 export function blobPath(cx: number, cy: number, rx: number, ry: number, wobble: number[], squashBottom = 0) {
   const n = wobble.length
   const pts = wobble.map((w, i) => {
@@ -21,83 +20,117 @@ export function blobPath(cx: number, cy: number, rx: number, ry: number, wobble:
   return d + 'Z'
 }
 
-// Each tentacle: root x and curl direction.
-const tentacles = [
-  { x: 30, dir: -1 }, { x: 40, dir: -0.6 }, { x: 50, dir: 0.2 }, { x: 60, dir: 0.6 }, { x: 70, dir: 1 },
+/*
+ * The 2D Ink matches the 3D chibi: a round glossy head, big shiny eyes set low,
+ * a small smile, and curled two-tone tentacles (magenta on top, lavender underneath).
+ * Each tentacle is a short spiral: it leaves the body, sweeps out, and curls at the tip.
+ */
+type Arm = { x: number; dir: number; reach: number; drop: number; curl: number }
+const ARMS: Arm[] = [
+  { x: 33, dir: -1, reach: 20, drop: 14, curl: 1 },
+  { x: 40, dir: -1, reach: 11, drop: 20, curl: 0.8 },
+  { x: 47, dir: -0.3, reach: 4, drop: 24, curl: 0.7 },
+  { x: 53, dir: 0.3, reach: 4, drop: 24, curl: 0.7 },
+  { x: 60, dir: 1, reach: 11, drop: 20, curl: 0.8 },
+  { x: 67, dir: 1, reach: 20, drop: 14, curl: 1 },
 ]
-function tentaclePath(x: number, dir: number, phase: number) {
-  const s = Math.sin(phase)
-  const c = Math.cos(phase)
-  const y0 = 56
-  return `M${x} ${y0}C${(x + dir * 4 + s * 4).toFixed(2)} ${(y0 + 14).toFixed(2)} ${(x + dir * 14 - c * 5).toFixed(2)} ${(y0 + 22 + s * 3).toFixed(2)} ${(x + dir * 18 + s * 3).toFixed(2)} ${(y0 + 34 + c * 2).toFixed(2)}`
+function armPath(a: Arm, ph: number) {
+  const y0 = 58
+  const w = Math.sin(ph) * 1.6
+  const ex = a.x + a.dir * a.reach + w
+  const ey = y0 + a.drop
+  // curl: a small hook back up and inward at the tip
+  const cx1 = a.x + a.dir * a.reach * 0.25
+  const cy1 = y0 + a.drop * 0.9
+  const tipX = ex + a.dir * 3.2 * a.curl
+  const tipY = ey - 5.5 * a.curl + Math.cos(ph) * 0.8
+  const backX = ex + a.dir * 0.2
+  return `M${a.x} ${y0}C${cx1.toFixed(2)} ${cy1.toFixed(2)} ${(ex - a.dir * 4).toFixed(2)} ${(ey + 2).toFixed(2)} ${ex.toFixed(2)} ${(ey + 1).toFixed(2)}S${tipX.toFixed(2)} ${(tipY + 4).toFixed(2)} ${backX.toFixed(2)} ${tipY.toFixed(2)}`
 }
-const headAt = (t: number) => blobPath(50, 36, 27, 27, Array.from({ length: 8 }, (_, i) => 1 + 0.028 * Math.sin(t * 0.9 + i * 1.7) + 0.014 * Math.sin(t * 1.7 + i * 2.9)), 0.18)
-const tentAt = (t: number, i: number) => tentaclePath(tentacles[i].x, tentacles[i].dir, t * (1.25 + i * 0.09) + i * 1.3)
 
 type Props = { size?: number; animate?: boolean; className?: string; title?: string; mono?: boolean }
 
-/** Ink, the octopus. The only magenta/lavender thing in the product. */
+/** Ink, the octopus. The 2D companion to the 3D model; used for icons, avatars and UI. */
 export function Octopus({ size = 40, animate = true, className, title, mono = false }: Props) {
   const calm = useCalm()
   const live = animate && !calm
   const id = useId().replace(/:/g, '')
-  const fill = mono ? 'currentColor' : `url(#g${id})`
-  const head = useRef<SVGPathElement>(null)
   const arms = useRef<(SVGPathElement | null)[]>([])
+  const unders = useRef<(SVGPathElement | null)[]>([])
+  const bodyRef = useRef<SVGGElement>(null)
 
-  // Continuous, gentle morph. Plain rAF (no keyframes) so it never snaps.
   useEffect(() => {
     if (!live) return
     let raf = 0
     const t0 = performance.now() - Math.random() * 4000
     const tick = (now: number) => {
       const t = (now - t0) / 1000
-      head.current?.setAttribute('d', headAt(t))
-      arms.current.forEach((el, i) => el?.setAttribute('d', tentAt(t, i)))
+      ARMS.forEach((a, i) => {
+        const d = armPath(a, t * 2.2 + i * 1.1)
+        arms.current[i]?.setAttribute('d', d)
+        unders.current[i]?.setAttribute('d', d)
+      })
+      bodyRef.current?.setAttribute('transform', `translate(0 ${(Math.sin(t * 1.8) * 1.2).toFixed(2)})`)
       raf = requestAnimationFrame(tick)
     }
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
   }, [live])
 
+  const skin = mono ? 'currentColor' : `url(#s${id})`
+  const under = mono ? 'currentColor' : '#cdbdff'
   return (
     <svg
       width={size}
       height={size}
       viewBox="0 0 100 100"
       className={className}
-      style={{ flexShrink: 0 }}
+      style={{ flexShrink: 0, overflow: 'visible' }}
       role={title ? 'img' : undefined}
       aria-label={title}
       aria-hidden={title ? undefined : true}
     >
       {!mono && (
         <defs>
-          <linearGradient id={`g${id}`} x1="0.15" y1="0" x2="0.85" y2="1">
-            <stop offset="0" stopColor="var(--c-lavender)" />
-            <stop offset="0.95" stopColor="var(--c-magenta)" />
+          <linearGradient id={`s${id}`} x1="0.2" y1="0" x2="0.6" y2="1">
+            <stop offset="0" stopColor="#ff7cc6" />
+            <stop offset="0.55" stopColor="#f0339f" />
+            <stop offset="1" stopColor="#c40c7c" />
           </linearGradient>
+          <radialGradient id={`g${id}`} cx="0.36" cy="0.26" r="0.5">
+            <stop offset="0" stopColor="#fff" stopOpacity="0.55" />
+            <stop offset="1" stopColor="#fff" stopOpacity="0" />
+          </radialGradient>
         </defs>
       )}
-      <g stroke={fill} strokeWidth={8.5} strokeLinecap="round" fill="none">
-        {tentacles.map((_, i) => (
-          <path key={i} ref={(el) => (arms.current[i] = el)} d={tentAt(0, i)} />
+      {/* Tentacles: lavender underside drawn first and offset down, magenta on top. */}
+      <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+        {ARMS.map((a, i) => (
+          <path key={'u' + i} ref={(el) => (unders.current[i] = el)} d={armPath(a, i * 1.1)} stroke={under} strokeWidth={9} transform="translate(0 1.6)" />
+        ))}
+        {ARMS.map((a, i) => (
+          <path key={'a' + i} ref={(el) => (arms.current[i] = el)} d={armPath(a, i * 1.1)} stroke={skin} strokeWidth={8} />
         ))}
       </g>
-      <path ref={head} d={headAt(0)} fill={fill} />
-      <g fill={mono ? 'var(--c-bg)' : '#fff'}>
-        <ellipse cx="40" cy="38" rx="5.2" ry="6.2" />
-        <ellipse cx="60" cy="38" rx="5.2" ry="6.2" />
+      <g ref={bodyRef}>
+        {/* Head: round, slightly wider than tall, sitting on the arms. */}
+        <ellipse cx="50" cy="39" rx="29" ry="27.5" fill={skin} />
+        {!mono && <ellipse cx="50" cy="39" rx="29" ry="27.5" fill={`url(#g${id})`} />}
+        {/* Eyes: big, low, glossy. */}
+        <g>
+          <ellipse cx="39" cy="45" rx="7.4" ry="8" fill={mono ? 'var(--c-bg, #fff)' : '#fff'} />
+          <ellipse cx="61" cy="45" rx="7.4" ry="8" fill={mono ? 'var(--c-bg, #fff)' : '#fff'} />
+          <circle cx="39.6" cy="46.4" r="5.4" fill="#241b5c" />
+          <circle cx="60.4" cy="46.4" r="5.4" fill="#241b5c" />
+          <circle cx="39.8" cy="46.8" r="2.9" fill="#07060f" />
+          <circle cx="60.6" cy="46.8" r="2.9" fill="#07060f" />
+          <circle cx="37.6" cy="43.8" r="1.9" fill="#fff" />
+          <circle cx="58.4" cy="43.8" r="1.9" fill="#fff" />
+          <circle cx="41.6" cy="48.6" r="0.9" fill="#fff" />
+          <circle cx="62.4" cy="48.6" r="0.9" fill="#fff" />
+        </g>
+        <path d="M46.5 55.5Q50 58.4 53.5 55.5" fill="none" stroke="#3a0c28" strokeWidth="1.6" strokeLinecap="round" />
       </g>
-      <motion.g
-        fill="#111"
-        animate={live ? { x: [0, 1.4, 1.4, -1.2, 0], scaleY: [1, 1, 0.1, 1, 1] } : undefined}
-        transition={live ? { duration: 6, repeat: Infinity, times: [0, 0.3, 0.33, 0.7, 1] } : undefined}
-        style={{ originY: '39px' }}
-      >
-        <circle cx="41" cy="39" r="2.6" />
-        <circle cx="61" cy="39" r="2.6" />
-      </motion.g>
     </svg>
   )
 }
