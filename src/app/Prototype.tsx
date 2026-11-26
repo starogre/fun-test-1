@@ -41,7 +41,7 @@ export function Prototype() {
   }
 
   return (
-    <div className="h-dvh">
+    <div className="h-full">
       <Shell
         active={sectionOf(loc.pathname)}
         activeChild={loc.pathname === '/alerts' ? 'queue' : undefined}
