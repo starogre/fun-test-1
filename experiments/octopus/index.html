@@ -617,7 +617,7 @@ const bubbles = Array.from({ length: 22 }, (_, i) => {
   scene.add(m);
   return m;
 });
-if (/render/.test(location.hash)) { floor.visible = false; pool.visible = false; bubbles.forEach((b) => (b.visible = false)); }
+if (/render/.test(location.hash)) { renderer.shadowMap.enabled = false; floor.visible = false; pool.visible = false; bubbles.forEach((b) => (b.visible = false)); }
 if (!calm && !dbg && !/render/.test(location.hash)) { playingAll = true; playBtn.textContent = 'Pause'; playBtn.setAttribute('aria-pressed', 'true'); start(SEQ[0]); }
 requestAnimationFrame(frame);
 </script>
