@@ -28,6 +28,26 @@ const mix = (a: string, b: string, k: number) => {
 }
 const typed = (s: string, p: number) => s.slice(0, Math.round(s.length * cl(p)))
 
+/* --------------------------------------------------------------- 3D Ink */
+// Pre-rendered from the 3D model (experiments/octopus) as 448px frames, 8 per row.
+const SHEETS = { spin: { n: 32, fps: 24 }, puff: { n: 27, fps: 24 }, fierce: { n: 39, fps: 24 }, idle: { n: 24, fps: 12 } } as const
+type Seq = keyof typeof SHEETS
+export const SHEET_URLS = (Object.keys(SHEETS) as Seq[]).map((k) => `reel/ink-${k}.webp`)
+const FR = 448
+/** The 3D octopus at a given size: large for hero moments, medium inside the story. */
+function Ink3D({ seq, t, x, y, size, loop = false, o = 1 }: { seq: Seq; t: number; x: number; y: number; size: number; loop?: boolean; o?: number }) {
+  const { n, fps } = SHEETS[seq]
+  let f = Math.floor(t * fps)
+  f = loop ? ((f % n) + n) % n : Math.min(n - 1, Math.max(0, f))
+  const cols = 8, rows = Math.ceil(n / 8)
+  if (size < 2 || o <= 0) return null
+  return (
+    <svg x={x - size / 2} y={y - size / 2} width={size} height={size} viewBox={`${(f % cols) * FR} ${Math.floor(f / cols) * FR} ${FR} ${FR}`} opacity={o} overflow="hidden">
+      <image href={`reel/ink-${seq}.webp`} width={cols * FR} height={rows * FR} />
+    </svg>
+  )
+}
+
 /* ------------------------------------------------------------ hero box */
 type Layer = (lt: number) => ReactNode
 type Key = { at: number; cx?: number; cy?: number; w?: number; h?: number; r?: number; fill?: string; L?: Layer; dw?: number; jump?: boolean; hide?: boolean }
@@ -117,7 +137,6 @@ function Cap({ t, a, b, x, y, title, line, P, size = 72, inline }: { t: number; 
 
 /* ---------------------------------------------------------- hero layers */
 const D = DARK, Lt = LIGHT
-const lyOcto: Layer = () => <Octo x={0} y={-4} size={132} />
 const lyScan: Layer = () => (<g><Octo x={-200} y={0} size={64} animate={false} /><Tx x={-150} y={14} size={40} w={620} fill={D.fg}>Scan for gaps</Tx></g>)
 const lySpin: Layer = (t) => <Spinner t={t} P={D} />
 const kpiMini = (v: string): Layer => () => (
@@ -259,7 +278,6 @@ const lyChat: Layer = (t) => {
     </g>
   )
 }
-const lyWord: Layer = () => (<g><Octo x={-300} y={-4} size={112} /><Tx x={-220} y={26} size={84} w={700} fill={D.fg} ls={-2}>inkwell</Tx></g>)
 
 /* ================================================================== DAY */
 const CAM_DAY: [number, number, number, number][] = [[0, 960, 540, 1.15], [3.0, 960, 540, 1.15], [4.6, 960, 540, 0.86], [6.0, 960, 540, 0.86], [7.0, 1150, 560, 0.8], [9.9, 1150, 560, 0.8], [10.5, 960, 540, 0.86], [20, 960, 540, 0.86]]
@@ -283,11 +301,10 @@ function Day({ t }: { t: number }) {
       {veil > 0 && <rect width={1920} height={1080} fill={Lt.stage} opacity={veil} />}
       <Hero
         t={t}
-        presses={[2.55, 10.55]}
+        presses={[2.9, 10.55]}
         keys={[
-          { at: 1.15, cx: 960, cy: 520, w: 180, h: 180, r: 90, L: lyOcto, dw: 180 },
-          { at: 1.9, cx: 960, cy: 520, w: 560, h: 128, r: 64, L: lyScan, dw: 560 },
-          { at: 2.85, cx: 960, cy: 520, w: 150, h: 150, r: 75, L: lySpin, dw: 150 },
+          { at: 2.25, cx: 960, cy: 520, w: 560, h: 128, r: 64, L: lyScan, dw: 560 },
+          { at: 3.15, cx: 960, cy: 520, w: 150, h: 150, r: 75, L: lySpin, dw: 150 },
           { at: 3.5, cx: OCTO_SLOT[0], cy: OCTO_SLOT[1], w: 64, h: 64, r: 32, L: lySpin, dw: 150 },
           { at: 4.45, hide: true },
           { at: 6.0, jump: true, cx: KPI_SLOT.x + KPI_SLOT.w / 2, cy: KPI_SLOT.y + KPI_SLOT.h / 2, w: KPI_SLOT.w, h: KPI_SLOT.h, r: 24, fill: Lt.surface, L: lyKpi78, dw: 302 },
@@ -297,7 +314,7 @@ function Day({ t }: { t: number }) {
           { at: 10.75, hide: true },
         ]}
       />
-      {t < 1.6 && <DropIntro t={t} />}
+      {t < 2.5 && <DropIntro t={t} />}
       <Cap t={t} a={4.2} b={5.9} x={ptS(cam, WIN.x, 0)[0]} y={1012} size={44} inline title="Pre-empt" line="Ink keeps watch all day." P={Lt} />
       <Cap t={t} a={6.5} b={8.45} x={150} y={470} title="Pre-empt" line="Ink finds the gaps first." P={Lt} />
       <Cap t={t} a={8.55} b={9.95} x={150} y={470} title="Pre-empt" line="…and fixes them with one tap." P={Lt} />
@@ -319,6 +336,12 @@ function DropIntro({ t }: { t: number }) {
         const q = pr(t, 0.75 + i * 0.15, 1.6 + i * 0.15)
         return q > 0 && q < 1 ? <circle key={i} cx={960} cy={520} r={110 + 260 * eOut(q)} fill="none" stroke={i ? Lt.sec : Lt.pri} strokeWidth={3} opacity={1 - q} /> : null
       })}
+      {/* Large 3D Ink springs out of the splash, spins, then shrinks into the Scan button's icon. */}
+      {t > 0.95 && t < 2.45 && (() => {
+        const pop = eBack(pr(t, 0.95, 1.3))
+        const k = eIO(pr(t, 2.1, 2.38))
+        return <Ink3D seq="spin" t={t - 0.95} x={lerp(960, 760, k)} y={lerp(470, 520, k)} size={lerp(560 * pop, 110, k)} o={1 - pr(t, 2.3, 2.42)} />
+      })()}
     </g>
   )
 }
@@ -366,7 +389,7 @@ function AlertsView({ n }: { n: number }) {
           </>
         )}
       </g>
-      {tri && sweep < 1 && <Octo x={lead - 20} y={540} size={120} />}
+      {tri && sweep < 1 && <Ink3D seq="puff" t={n - 4.2} loop x={lead - 30} y={500} size={340} />}
     </g>
   )
 }
@@ -438,17 +461,25 @@ function Morning({ m }: { m: number }) {
         keys={[
           { at: 1.95, jump: true, cx: SEARCH_SLOT.x + SEARCH_SLOT.w / 2, cy: SEARCH_SLOT.y + SEARCH_SLOT.h / 2, w: SEARCH_SLOT.w, h: SEARCH_SLOT.h, r: SEARCH_SLOT.h / 2, fill: Lt.surface, L: lySearch, dw: 226 },
           { at: 2.2, cx: 1150, cy: 520, w: 900, h: 640, r: 40, fill: Lt.surface, L: lyChat, dw: 900 },
-          { at: 8.0, cx: 960, cy: 520, w: 180, h: 180, r: 90, fill: BLACK, L: lyOcto, dw: 180 },
-          { at: 8.9, cx: 960, cy: 520, w: 820, h: 170, r: 85, fill: BLACK, L: lyWord, dw: 820 },
-          { at: 10.8, cx: 960, cy: 520, w: 180, h: 180, r: 90, fill: BLACK, L: lyOcto, dw: 180 },
-          { at: 11.3, cx: 960, cy: 520, w: 0, h: 0, r: 0, fill: BLACK, L: lyOcto, dw: 180 },
+          { at: 8.0, cx: 960, cy: 470, w: 0, h: 0, r: 0, fill: Lt.surface, L: lyChat, dw: 900 },
+          { at: 8.45, hide: true },
         ]}
       />
       <Cap t={m} a={0.7} b={2.1} x={ptS(cam, WIN.x, 0)[0]} y={1012} size={44} inline title="Morning" line="07:40 · everything handled." P={Lt} />
       <Cap t={m} a={2.6} b={7.7} x={150} y={470} title="Ask Ink" line="Your night, in plain words." P={Lt} />
-      {m > 9.2 && m < 11.0 && (
-        <g opacity={Math.min(pr(m, 9.2, 9.5), 1 - pr(m, 10.7, 11.0))}>
-          <Tx x={960} y={700} size={34} anchor="middle" fill={Lt.fg2}>Black Hat USA · Booth 2417</Tx>
+      {/* End card: large 3D Ink pops out of the collapsing chat, strikes the fierce pose, relaxes. */}
+      {m > 8.2 && m < 11.4 && (() => {
+        const pop = eBack(pr(m, 8.2, 8.55))
+        const out = eIO(pr(m, 10.95, 11.35))
+        const fierce = m < 8.25 + 39 / 24
+        return fierce
+          ? <Ink3D seq="fierce" t={m - 8.25} x={960} y={420} size={680 * pop} />
+          : <Ink3D seq="idle" t={m - 8.25 - 39 / 24} loop x={960} y={420} size={680 * (1 - out)} o={1 - out} />
+      })()}
+      {m > 9.0 && m < 11.3 && (
+        <g opacity={Math.min(pr(m, 9.0, 9.25), 1 - pr(m, 10.9, 11.2))} transform={`translate(0 ${(1 - eOut(pr(m, 9.0, 9.35))) * 14})`}>
+          <Tx x={960} y={800} size={112} w={720} anchor="middle" fill={Lt.fg} ls={-3}>inkwell</Tx>
+          <g opacity={pr(m, 9.4, 9.7)}><Tx x={960} y={860} size={34} anchor="middle" fill={Lt.fg2}>Black Hat USA · Booth 2417</Tx></g>
         </g>
       )}
     </g>
@@ -484,14 +515,14 @@ export const CHAPTERS = [
 ]
 
 const CURSOR: [number, number, number][] = [
-  [1.9, 1320, 820], [2.45, 1000, 526], [2.9, 1010, 540], [3.4, 1320, 820],
+  [2.25, 1320, 820], [2.8, 1000, 526], [3.1, 1010, 540], [3.6, 1320, 820],
   [8.8, 1500, 920], [9.25, 1082, 604], [9.6, 1090, 612], [10.0, 1450, 880],
   [N0 + 1.0, 900, 820], [N0 + 1.7, 375, 377], [N0 + 2.0, 385, 385], [N0 + 2.4, 700, 700],
   [N0 + 12.8, 1500, 900], [N0 + 13.3, 1411, 685], [N0 + 13.8, 1420, 700], [N0 + 14.2, 1560, 900],
   [M0 + 1.0, 900, 820], [M0 + 1.75, 390, 273], [M0 + 2.0, 400, 285], [M0 + 2.4, 800, 700],
 ]
-const CURSOR_ON: [number, number, boolean][] = [[1.9, 3.4, false], [8.8, 10.0, false], [N0 + 1.0, N0 + 2.4, false], [N0 + 12.8, N0 + 14.2, true], [M0 + 1.0, M0 + 2.4, false]]
-const PRESSES = [2.55, 9.35, N0 + 1.8, N0 + 13.4, M0 + 1.85]
+const CURSOR_ON: [number, number, boolean][] = [[2.25, 3.6, false], [8.8, 10.0, false], [N0 + 1.0, N0 + 2.4, false], [N0 + 12.8, N0 + 14.2, true], [M0 + 1.0, M0 + 2.4, false]]
+const PRESSES = [2.9, 9.35, N0 + 1.8, N0 + 13.4, M0 + 1.85]
 
 export function StoryStage({ t, calm }: { t: number; calm: boolean }) {
   const nightAt = ptS(camDay(N0), BRIEF.x + 62, BRIEF.y + 66)

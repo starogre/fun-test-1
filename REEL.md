@@ -8,6 +8,27 @@ Each step below was drafted, then critiqued from the seat of a product marketing
 manager prepping for Black Hat, then revised. The critiques are kept so the
 reasoning is visible.
 
+## Revision 7 · Ink in 3D and 2D, sized to the moment (current)
+
+**Feedback:** remove the eye bags and blush; richer, less translucent head; quicker,
+snappier moves; use the 3D Ink and a matching 2D version in the reel at small,
+medium or large sizes depending on the moment.
+
+| Size | Version | Where |
+|---|---|---|
+| **Large** | 3D, pre-rendered sprite sheets from the real model | Intro: springs out of the ink splash, spins, shrinks into the Scan button's icon. End card: pops out of the collapsing chat, strikes the fierce pose, relaxes above the wordmark. |
+| **Medium** | 3D | Rides the triage sweep with a jellyfish jet pulse. |
+| **Small** | 2D, redrawn to match the chibi | Every UI appearance: sidebar logo, briefing card, chat avatar, Ink's read, phone notification, activity feed. |
+
+The 3D frames are rendered from `experiments/octopus` through its `window.__ink`
+hook into transparent 448px frames, packed 8 per row as WebP sheets in
+`public/reel/` (spin, puff and fierce at 24 fps, idle at 12 fps). The reel crops one
+frame at a time with a nested SVG viewport, and the player preloads the sheets.
+
+**PMM critique:** the mascot now carries the brand at the two moments people
+remember (the open and the close) without competing with the product in the
+middle, where the small 2D Ink just does its job inside the UI.
+
 ## Revision 6 · day → night → dawn on the real product (current)
 
 **Feedback:** smoother, but bring back the dynamic motion of widgets going into the
