@@ -8,6 +8,55 @@ Each step below was drafted, then critiqued from the seat of a product marketing
 manager prepping for Black Hat, then revised. The critiques are kept so the
 reasoning is visible.
 
+## Revision 2 · tighter, faster, Pre-empt → Detect → Respond
+
+Feedback on v1, and what changed:
+
+| Feedback | Decision |
+|---|---|
+| Ink transitions too bright pink | Chapter transitions are now **black ink** (into dark chapters) and **white ink** (into light ones). Magenta (primary) and lavender (secondary) appear only as two thin edges on the ink front. |
+| Callouts unreadable: lots of UI, then a label | No more leader lines across busy UI. Each shot isolates **one component** on a clean design-canvas grid. At most one **tag** per shot: a solid pill, 28px, ≤ 3 words, a 54px tick from its subject. |
+| Keep focus tight; faster; don't stay on one screen | 15 shots in 46.5 s (avg ~3 s). Cuts inside a chapter are a 0.4 s push. The full desktop appears once, for 2.4 s. |
+| A caption about AI UX being intuitive for security | One caption per shot, same place every time (bottom-left, 68px). The story is carried by: **"Security you can read at a glance." / "AI that shows its work." / "Ask in plain words." / "Ink proposes. You decide."** |
+| Add a primary color to the system and UI | Primary magenta = actions you take; secondary lavender = Ink speaking. Added to tokens, product UI and reel. |
+| Frame it as a linear loop: pre-empt, detect, respond | Three chapters with title cards, a persistent step indicator at the top, and a closing loop diagram that lights each step. The end card wipes to the opening frame, so the loop is literal. |
+
+### Shot list v2
+
+| Time | Chapter | Shot | On screen | Tag |
+|---|---|---|---|---|
+| 0.0 | Intro | Black drop splashes, octopus | "Meet Ink." · Pre-empt → Detect → Respond | |
+| 4.2 | **Pre-empt** | Title card | "Close the gaps before anyone finds them." | |
+| 5.8 | | Coverage goal close-up, 78 → 95% | "Ink finds the gaps." | +107 laptops |
+| 8.3 | | Ink suggestion card, tap "Disable account" | "…and fixes them with you." | |
+| 11.3 | | Desktop overview, slow push | "Security you can read at a glance." | |
+| 13.7 | **Detect** | *Black ink* → title card | "Find the two alerts that matter." | |
+| 15.9 | | 43 alerts; Ink sweeps (lavender edge); 43 → 2 | "Ink clears the noise." | |
+| 20.7 | | Ink's read: types out, 97% ring, evidence chips | "AI that shows its work." | Confidence |
+| 24.3 | | Sign-in map, Rotterdam → Lagos | "Context in one look." | |
+| 26.7 | **Respond** | *White ink* → title card | "Contain it in one tap, from anywhere." | |
+| 28.9 | | Approve card, press, Undo toast | "Ink proposes. You decide." | Always reversible |
+| 32.1 | | ⌘K: question → plain answer | "Ask in plain words." | |
+| 35.5 | | Phone: notification → detail → approve | "Respond from anywhere." | Thumb-zone actions |
+| 39.3 | Loop | *Black ink* → loop diagram lights each step | "One loop. Always on." | |
+| 42.9 | | End card, white ink wipes back to the opening frame | inkwell · Black Hat USA · Booth 2417 | |
+
+### PMM critique of v2
+- **Readable from the aisle:** one idea per 3 seconds, one caption, at most one tag. The
+  step indicator was too small in the first v2 render (26px); now 32px.
+- **The three-step frame does the selling.** Buyers map it straight onto their own
+  process (it's the NIST-style lifecycle they already budget against), and
+  "Pre-empt" leads, which moves the pitch beyond "yet another detection tool".
+- **Color now means something:** magenta only when a human acts, lavender only when
+  Ink speaks. The ink transitions stay black and white, so the brand colors never
+  shout.
+- **Fixed after the v2 render:** the phone collided with the step indicator; the
+  desktop shot crowded it too. Both moved down.
+- **Watch-outs:** "+107 laptops", "4,750 km" and the booth number are still
+  placeholders.
+
+> The v1 plan below is kept for the record.
+
 ---
 
 ## Step 1 · Script

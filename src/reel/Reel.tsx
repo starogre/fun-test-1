@@ -5,35 +5,52 @@ import { Octopus } from '../components/Octopus'
 import { cx } from '../components/ui'
 import { useCalm } from '../design/prefs'
 import { spring } from '../design/tokens'
-import { Blobs, DARK, Defs, H, LAV, MAG, W, bloomBlobs, dripBlobs, eIO, lerp, pr, wavePath } from './kit'
-import { Anywhere, Ask, BRIEF_RECT, CONTENT_RECT, Calm, Drop, EndCard, FloodTriage, Morning, Receipts } from './scenes'
+import { DARK, Defs, H, LAV, LIGHT, MAG, W, eIO, inkEdge, inkFronts } from './kit'
+import { Approve, Ask, Coverage, End, Geo, InkRead, Loop, Mobile, Open, Posture, Steps, Suggest, TitleDetect, TitlePreempt, TitleRespond, Triage } from './shots'
 
 /* ------------------------------------------------------------- timeline */
-type Scene = { id: string; label: string; desc: string; start: number; C: ComponentType<{ t: number }> }
-export const SCENES: Scene[] = [
-  { id: 'drop', label: 'Meet Ink', desc: 'A drop of ink blooms into the octopus. Meet Ink.', start: 0, C: Drop },
-  { id: 'triage', label: 'Triage', desc: '43 alerts arrive overnight. An ink wave passes and Ink closes 41; 2 need a human.', start: 5.0, C: FloodTriage },
-  { id: 'morning', label: 'Overview', desc: 'The desktop overview: Ink’s briefing, 92% triaged by Ink, alerts closed per day.', start: 17.4, C: Morning },
-  { id: 'receipts', label: 'Receipts', desc: 'Ink explains the impossible-travel alert with 97% confidence, a sign-in map and a timeline. A person approves revoking sessions, with Undo.', start: 27.4, C: Receipts },
-  { id: 'ask', label: 'Ask Ink', desc: 'Command K. Someone asks if the public bucket is leaking; Ink answers in plain words.', start: 39.0, C: Ask },
-  { id: 'anywhere', label: 'Mobile', desc: 'On a phone: a notification, the alert, and approving the fix with a thumb.', start: 44.4, C: Anywhere },
-  { id: 'calm', label: 'Design', desc: 'Desktop and phone flip from dark to light. Severity is shown by shape, not color.', start: 53.0, C: Calm },
-  { id: 'end', label: 'End card', desc: 'inkwell. Black Hat USA, booth 2417.', start: 57.4, C: EndCard },
+type Enter = 'cut' | 'push' | 'inkBlack' | 'inkWhite' | 'fade'
+type Shot = { id: string; C: ComponentType<{ t: number }>; dur: number; enter: Enter; step: number | null; theme: 'light' | 'dark' }
+const SHOT_LIST: Shot[] = [
+  { id: 'open', C: Open, dur: 4.2, enter: 'cut', step: null, theme: 'light' },
+  { id: 't1', C: TitlePreempt, dur: 1.6, enter: 'cut', step: 0, theme: 'light' },
+  { id: 'coverage', C: Coverage, dur: 2.5, enter: 'push', step: 0, theme: 'light' },
+  { id: 'suggest', C: Suggest, dur: 3.0, enter: 'push', step: 0, theme: 'light' },
+  { id: 'posture', C: Posture, dur: 2.4, enter: 'push', step: 0, theme: 'light' },
+  { id: 't2', C: TitleDetect, dur: 2.2, enter: 'inkBlack', step: 1, theme: 'dark' },
+  { id: 'triage', C: Triage, dur: 4.8, enter: 'push', step: 1, theme: 'dark' },
+  { id: 'read', C: InkRead, dur: 3.6, enter: 'push', step: 1, theme: 'dark' },
+  { id: 'geo', C: Geo, dur: 2.4, enter: 'push', step: 1, theme: 'dark' },
+  { id: 't3', C: TitleRespond, dur: 2.2, enter: 'inkWhite', step: 2, theme: 'light' },
+  { id: 'approve', C: Approve, dur: 3.2, enter: 'push', step: 2, theme: 'light' },
+  { id: 'ask', C: Ask, dur: 3.4, enter: 'push', step: 2, theme: 'light' },
+  { id: 'mobile', C: Mobile, dur: 3.8, enter: 'push', step: 2, theme: 'light' },
+  { id: 'loop', C: Loop, dur: 3.6, enter: 'inkBlack', step: null, theme: 'dark' },
+  { id: 'end', C: End, dur: 3.6, enter: 'fade', step: null, theme: 'dark' },
 ]
-export const DURATION = 62.5
+const SHOTS = SHOT_LIST.reduce<(Shot & { start: number })[]>((acc, sh) => {
+  const prev = acc[acc.length - 1]
+  acc.push({ ...sh, start: prev ? prev.start + prev.dur : 0 })
+  return acc
+}, [])
+export const DURATION = SHOTS[SHOTS.length - 1].start + SHOTS[SHOTS.length - 1].dur
+const ENTER_DUR: Record<Enter, number> = { cut: 0, push: 0.42, inkBlack: 1.25, inkWhite: 1.25, fade: 0.5 }
 
-type Tr =
-  | { at: number; dur: number; kind: 'bloom'; o: [number, number]; maxR: number; seed: number; rim?: number }
-  | { at: number; dur: number; kind: 'wave' | 'drip' }
-  | { at: number; dur: number; kind: 'expand'; from: { x: number; y: number; w: number; h: number }; to: { x: number; y: number; w: number; h: number } }
-const TRANS: Tr[] = [
-  { at: 17.4, dur: 1.4, kind: 'bloom', o: [1310, 409], maxR: 2100, seed: 5 },
-  { at: 27.4, dur: 0.8, kind: 'expand', from: BRIEF_RECT, to: CONTENT_RECT },
-  { at: 44.4, dur: 1.4, kind: 'drip' },
-  { at: 53.0, dur: 1.2, kind: 'wave' },
-  { at: 57.4, dur: 1.5, kind: 'bloom', o: [960, 540], maxR: 1500, seed: 9, rim: 1.3 },
+type Chapter = { id: string; label: string; desc: string; start: number }
+const chapterStart = (id: string) => SHOTS.find((x) => x.id === id)!.start
+export const SCENES: Chapter[] = [
+  { id: 'intro', label: 'Meet Ink', desc: 'A drop of ink becomes the octopus. Meet Ink. Pre-empt, detect, respond.', start: 0 },
+  { id: 'preempt', label: 'Pre-empt', desc: 'Pre-empt: Ink raises endpoint coverage to 95%, suggests disabling a risky account, and shows posture at a glance.', start: chapterStart('t1') },
+  { id: 'detect', label: 'Detect', desc: 'Detect: 43 alerts tonight, Ink clears all but 2, explains one with 97% confidence and evidence, and maps the impossible travel.', start: chapterStart('t2') },
+  { id: 'respond', label: 'Respond', desc: 'Respond: a person approves Ink’s fix with Undo available, asks a question in plain words, and approves from a phone.', start: chapterStart('t3') },
+  { id: 'loop', label: 'Loop', desc: 'Pre-empt, detect, respond. One loop, always on. inkwell, Black Hat USA booth 2417.', start: chapterStart('loop') },
 ]
 
+const shotAt = (t: number) => {
+  let i = 0
+  SHOTS.forEach((s, j) => { if (t >= s.start) i = j })
+  return i
+}
 const sceneAt = (t: number) => {
   let i = 0
   SCENES.forEach((s, j) => { if (t >= s.start) i = j })
@@ -41,68 +58,67 @@ const sceneAt = (t: number) => {
 }
 
 /* ---------------------------------------------------------------- stage */
-export function Stage({ t, calm }: { t: number; calm: boolean }) {
-  const tr = TRANS.find((x) => t >= x.at && t < x.at + x.dur)
-  const i = sceneAt(t)
-  const S = SCENES[i]
-  if (!tr) return <S.C t={t - S.start} />
-  const A = SCENES[i - 1]
-  const p = pr(t, tr.at, tr.at + tr.dur)
-  const from = <A.C t={t - A.start} />
-  const to = <S.C t={t - S.start} />
-  if (calm) return (<g>{from}<g opacity={eIO(p)}>{to}</g></g>)
+function InkBand({ p, color, P }: { p: number; color: string; P: typeof DARK }) {
+  const { lead } = inkFronts(p)
+  return (
+    <g filter="url(#wobble)">
+      <path d={inkEdge(lead + 28, p, 1)} fill={P.sec} />
+      <path d={inkEdge(lead + 13, p, 1)} fill={P.pri} />
+      <path d={inkEdge(lead, p, 1)} fill={color} />
+    </g>
+  )
+}
 
-  if (tr.kind === 'expand') {
-    const e = eIO(p)
-    const r = { x: lerp(tr.from.x, tr.to.x, e), y: lerp(tr.from.y, tr.to.y, e), w: lerp(tr.from.w, tr.to.w, e), h: lerp(tr.from.h, tr.to.h, e) }
-    return (
-      <g>
-        {from}
-        <rect x={r.x} y={r.y} width={r.w} height={r.h} rx={28} fill={DARK.surface} stroke={DARK.lineS} strokeWidth={2} />
-        <g opacity={pr(p, 0.55, 1)}>{to}</g>
-      </g>
-    )
+export function Stage({ t, calm }: { t: number; calm: boolean }) {
+  const i = shotAt(t)
+  const S = SHOTS[i]
+  const lt = t - S.start
+  const ed = ENTER_DUR[S.enter]
+  const cur = <S.C t={lt} />
+  const pal = (sh: Shot) => (sh.theme === 'dark' ? DARK : LIGHT)
+  let body = cur
+  if (i > 0 && lt < ed) {
+    const A = SHOTS[i - 1]
+    const from = <A.C t={t - A.start} />
+    const p = lt / ed
+    if (calm || S.enter === 'fade') body = <g>{from}<g opacity={eIO(p)}>{cur}</g></g>
+    else if (S.enter === 'push') {
+      const e = eIO(p)
+      body = (
+        <g>
+          <g opacity={1 - e} transform={`translate(${-90 * e} 0)`}>{from}</g>
+          <g opacity={e} transform={`translate(${140 * (1 - e)} 0)`}>{cur}</g>
+        </g>
+      )
+    } else {
+      const { trail } = inkFronts(p)
+      body = (
+        <g>
+          {from}
+          <InkBand p={p} color={S.enter === 'inkBlack' ? '#050505' : '#f7f7f5'} P={pal(S)} />
+          <mask id="inkTrail" maskUnits="userSpaceOnUse" x={0} y={0} width={W} height={H}>
+            <rect width={W} height={H} fill="#000" />
+            <path d={inkEdge(trail, p, 1)} fill="#fff" filter="url(#wobble)" />
+          </mask>
+          <g mask="url(#inkTrail)">{cur}</g>
+        </g>
+      )
+    }
   }
-  if (tr.kind === 'wave') {
-    return (
-      <g>
-        {from}
-        <path d={wavePath(p, 90)} fill={LAV} />
-        <path d={wavePath(p, 44)} fill={MAG} />
-        <mask id="trWave" maskUnits="userSpaceOnUse" x={0} y={0} width={W} height={H}>
-          <rect width={W} height={H} fill="#000" />
-          <path d={wavePath(p)} fill="#fff" />
-        </mask>
-        <g mask="url(#trWave)">{to}</g>
-      </g>
-    )
-  }
-  const drip = tr.kind === 'drip'
-  const bl = (g: number) => (tr.kind === 'bloom' ? bloomBlobs(tr.o[0], tr.o[1], p, tr.maxR, tr.seed, g * (g > 1 ? tr.rim ?? 1 : 1)) : dripBlobs(p))
-  const blobs = bl(1)
-  const rimA = bl(1.1)
-  const rimB = bl(1.2)
+  // Step indicator follows the shot (switches theme halfway through an ink pass).
+  const hudShot = i > 0 && lt < ed * 0.55 ? SHOTS[i - 1] : S
+  const hudO = hudShot.step === null ? 0 : Math.min(1, (t - SHOTS[1].start) / 0.4)
   return (
     <g>
-      {from}
-      <g filter="url(#goo)">
-        {drip ? <g transform="translate(0 64)"><Blobs blobs={blobs} fill={LAV} /></g> : <Blobs blobs={rimB} fill={LAV} />}
-      </g>
-      <g filter="url(#goo)">
-        {drip ? <g transform="translate(0 30)"><Blobs blobs={blobs} fill={MAG} /></g> : <Blobs blobs={rimA} fill={MAG} />}
-      </g>
-      <mask id="trInk" maskUnits="userSpaceOnUse" x={0} y={0} width={W} height={H}>
-        <rect width={W} height={H} fill="#000" />
-        <g filter="url(#goo)"><Blobs blobs={blobs} fill="#fff" /></g>
-      </mask>
-      <g mask="url(#trInk)">{to}</g>
+      {body}
+      {hudShot.step !== null && <Steps step={hudShot.step} P={pal(hudShot)} o={hudO} />}
     </g>
   )
 }
 
 /* --------------------------------------------------------------- player */
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
-const POSTER = 3.9
+const POSTER = 3.6
 
 export function ReelPlayer() {
   const calm = useCalm()

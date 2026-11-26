@@ -11,14 +11,17 @@ export const MONO = 'ui-monospace, "SF Mono", Menlo, Consolas, monospace'
 export type Pal = {
   stage: string; bg: string; surface: string; raised: string; sunken: string; line: string; lineS: string
   fg: string; fg2: string; fg3: string; inv: string; onInv: string
+  pri: string; onPri: string; sec: string; secSoft: string
 }
 export const DARK: Pal = {
   stage: '#070707', bg: '#0b0b0b', surface: '#151515', raised: '#1d1d1d', sunken: '#1f1f1f', line: '#262626', lineS: '#3a3a3a',
   fg: '#f2f2f1', fg2: '#b8b8b6', fg3: '#8f8f8d', inv: '#f2f2f1', onInv: '#111111',
+  pri: '#ff4db0', onPri: '#16000c', sec: '#c7b8ff', secSoft: '#1f1a33',
 }
 export const LIGHT: Pal = {
   stage: '#e9e9e7', bg: '#f4f4f3', surface: '#ffffff', raised: '#ffffff', sunken: '#ebebea', line: '#e1e1df', lineS: '#c4c4c1',
   fg: '#111111', fg2: '#4a4a48', fg3: '#666664', inv: '#141414', onInv: '#f6f6f5',
+  pri: '#c2127a', onPri: '#ffffff', sec: '#6b4fd8', secSoft: '#f0ecfd',
 }
 export const MAG = '#ff3aa8'
 export const LAV = '#c7b8ff'
@@ -83,7 +86,7 @@ export function Octo({ x, y, size, animate = true, mono }: { x: number; y: numbe
 }
 
 export function Avatar({ x, y, r = 16, label, P, ink }: { x: number; y: number; r?: number; label?: string; P: Pal; ink?: boolean }) {
-  if (ink) return (<g><circle cx={x} cy={y} r={r} fill={P.sunken} /><Octo x={x} y={y} size={r * 1.7} animate={false} /></g>)
+  if (ink) return (<g><circle cx={x} cy={y} r={r} fill={P.secSoft} /><Octo x={x} y={y} size={r * 1.7} animate={false} /></g>)
   return (
     <g>
       <circle cx={x} cy={y} r={r} fill={P.sunken} stroke={P.line} />
@@ -121,9 +124,9 @@ export function Btn({ x, y, w, h = 56, label, P, primary, press = 0, done, size 
   const cx = x + w / 2, cy = y + h / 2
   return (
     <g transform={`translate(${cx} ${cy}) scale(${s}) translate(${-cx} ${-cy})`}>
-      <rect x={x} y={y} width={w} height={h} rx={h / 2} fill={done ? P.sunken : primary ? P.inv : 'none'} stroke={primary && !done ? 'none' : P.lineS} strokeWidth={1.5} />
+      <rect x={x} y={y} width={w} height={h} rx={h / 2} fill={done ? P.sunken : primary ? P.pri : 'none'} stroke={primary && !done ? 'none' : P.lineS} strokeWidth={1.5} />
       {done && <path d={`M${x + 26} ${cy}l7 7 13-15`} fill="none" stroke={P.fg2} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />}
-      <Tx x={done ? cx + 14 : cx} y={cy + size * 0.36} size={size} w={600} anchor="middle" fill={done ? P.fg2 : primary ? P.onInv : P.fg}>{done ? 'Approved' : label}</Tx>
+      <Tx x={done ? cx + 14 : cx} y={cy + size * 0.36} size={size} w={600} anchor="middle" fill={done ? P.fg2 : primary ? P.onPri : P.fg}>{done ? 'Approved' : label}</Tx>
     </g>
   )
 }
@@ -143,23 +146,40 @@ export function Cursor({ x, y, press = 0, o = 1, finger }: { x: number; y: numbe
   )
 }
 
-/** Annotation: dot on the subject, a drawn leader line, and a crisp label. Screen space. */
-export function Callout({ x1, y1, x2, y2, label, p, o = 1, side = 'right' }: { x1: number; y1: number; x2: number; y2: number; label: string; p: number; o?: number; side?: 'left' | 'right' }) {
-  if (p <= 0 || o <= 0) return null
-  const len = Math.hypot(x2 - x1, y2 - y1)
-  const lineP = eOut(pr(p, 0, 0.5))
-  const tp = eOut(pr(p, 0.35, 1))
-  const tw = label.length * 13.2 + 40
-  const lx = side === 'right' ? x2 : x2 - tw
+/**
+ * Spec tag: one short, readable label next to the thing it names.
+ * A dot on the subject, a short tick, and a solid pill. Screen space.
+ */
+export function Tag({ x, y, text, p, P, side = 'right' }: { x: number; y: number; text: string; p: number; P: Pal; side?: 'left' | 'right' | 'up' | 'down' }) {
+  if (p <= 0) return null
+  const e = eOut(cl(p * 1.6))
+  const tw = text.length * 15.5 + 48
+  const d = 54
+  const [ex, ey] = side === 'right' ? [x + d, y] : side === 'left' ? [x - d, y] : side === 'up' ? [x, y - d] : [x, y + d]
+  const px = side === 'right' ? ex : side === 'left' ? ex - tw : ex - tw / 2
+  const py = side === 'up' ? ey - 58 : side === 'down' ? ey : ey - 29
   return (
-    <g opacity={Math.min(1, p * 3, o)}>
-      <circle cx={x1} cy={y1} r={9} fill="none" stroke={LAV} strokeWidth={2.5} />
-      <circle cx={x1} cy={y1} r={3.5} fill={LAV} />
-      <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={LAV} strokeWidth={2} strokeDasharray={len} strokeDashoffset={len * (1 - lineP)} />
-      <g opacity={tp} transform={`translate(0 ${(1 - tp) * 10})`}>
-        <rect x={lx} y={y2 - 26} width={tw} height={52} rx={26} fill="#0d0d0d" stroke={LAV} strokeOpacity={0.6} strokeWidth={1.5} />
-        <Tx x={lx + tw / 2} y={y2 + 8} size={23} w={560} anchor="middle" fill="#f2f2f1">{label}</Tx>
+    <g opacity={cl(p * 3)}>
+      <circle cx={x} cy={y} r={8} fill={P.sec} />
+      <circle cx={x} cy={y} r={8 + 10 * e} fill="none" stroke={P.sec} strokeWidth={2} opacity={1 - e} />
+      <line x1={x} y1={y} x2={lerp(x, ex, e)} y2={lerp(y, ey, e)} stroke={P.sec} strokeWidth={3} />
+      <g transform={`translate(${(1 - e) * (side === 'left' ? 12 : side === 'right' ? -12 : 0)} ${(1 - e) * (side === 'up' ? 10 : side === 'down' ? -10 : 0)})`} opacity={e}>
+        <rect x={px} y={py} width={tw} height={58} rx={29} fill={P.inv} />
+        <Tx x={px + tw / 2} y={py + 39} size={28} w={620} anchor="middle" fill={P.onInv}>{text}</Tx>
       </g>
+    </g>
+  )
+}
+
+/** Design-canvas background for component close-ups. */
+export function DotGrid({ P, o = 1 }: { P: Pal; o?: number }) {
+  const id = useId().replace(/:/g, '')
+  return (
+    <g opacity={o}>
+      <pattern id={`dg${id}`} width={40} height={40} patternUnits="userSpaceOnUse">
+        <circle cx={20} cy={20} r={1.6} fill={P.lineS} />
+      </pattern>
+      <rect width={W} height={H} fill={`url(#dg${id})`} />
     </g>
   )
 }
@@ -205,28 +225,6 @@ export function bloomBlobs(cx: number, cy: number, p: number, maxR: number, seed
   return out
 }
 
-/** Ink running down from the top edge: a wobbly front plus a few long, uneven drips. */
-export function dripBlobs(p: number, seed = 3) {
-  const out: { x: number; y: number; r: number; rect?: [number, number, number, number] }[] = []
-  const front = eIO(p) * (H + 700) - 420
-  out.push({ x: 0, y: 0, r: 0, rect: [-60, -60, W + 120, Math.max(0, front) + 60] })
-  // wobbly front edge
-  for (let x = -40; x <= W + 40; x += 70) {
-    const r = 46 + 26 * Math.sin(x / 97 + seed) + 14 * Math.sin(x / 31)
-    out.push({ x, y: front + r * 0.2, r })
-  }
-  // long drips, uneven spacing and length
-  for (let i = 0; i < 9; i++) {
-    const x = (i + 0.3 + rnd(seed + i) * 0.5) * (W / 9)
-    const len = 160 + rnd(seed * 5 + i) * 460
-    const r = 30 + rnd(seed * 9 + i) * 46
-    const y = front + len * eOut(pr(p, rnd(seed * 2 + i) * 0.25, 1))
-    out.push({ x, y: (front + y) / 2, r: 0, rect: [x - r * 0.42, front, r * 0.84, Math.max(0, y - front)] })
-    out.push({ x, y, r })
-  }
-  return out
-}
-
 export function Blobs({ blobs, fill }: { blobs: { x: number; y: number; r: number; rect?: [number, number, number, number] }[]; fill: string }) {
   return (
     <>
@@ -251,6 +249,21 @@ export function wavePath(p: number, offset = 0, amp = 70, dir: 'x' | 'y' = 'x') 
 }
 export const waveFrontAt = (p: number, s: number, amp = 70) => eIO(p) * (W + 2 * amp + 400) - amp - 200 + Math.sin(s / 120 + p * 9) * amp + Math.sin(s / 47 + p * 5) * amp * 0.25
 
+/** Organic ink edge (vertical-ish front moving left → right). */
+export function inkEdge(front: number, p: number, seed = 1, amp = 60) {
+  const pts: string[] = []
+  for (let y = -60; y <= H + 60; y += 18) {
+    const x = front + Math.sin(y / 140 + p * 6 + seed) * amp + Math.sin(y / 53 + p * 11 + seed * 2) * amp * 0.35 + Math.sin(y / 19 + seed * 3) * amp * 0.08
+    pts.push(`${x.toFixed(1)} ${y}`)
+  }
+  return `M-600 -60L${pts.join('L')}L-600 ${H + 60}Z`
+}
+/** Positions of the leading and trailing edges of an ink band at progress p. */
+export const inkFronts = (p: number) => {
+  const span = W + 900
+  return { lead: eIO(cl(p * 1.25)) * span - 300, trail: eIO(cl((p - 0.2) * 1.25)) * span - 600 }
+}
+
 /** Shared filters: goo + turbulence for ink edges, a soft blur for shadows. */
 export function Defs() {
   return (
@@ -260,6 +273,10 @@ export function Defs() {
         <feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 26 -11" result="g" />
         <feTurbulence type="fractalNoise" baseFrequency="0.011" numOctaves="2" seed="4" result="n" />
         <feDisplacementMap in="g" in2="n" scale="46" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+      <filter id="wobble" x="0" y="0" width={W} height={H} filterUnits="userSpaceOnUse">
+        <feTurbulence type="fractalNoise" baseFrequency="0.009 0.02" numOctaves="2" seed="7" result="n" />
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="38" xChannelSelector="R" yChannelSelector="G" />
       </filter>
       <filter id="soft" x="-20%" y="-20%" width="140%" height="160%">
         <feGaussianBlur stdDeviation="22" />
