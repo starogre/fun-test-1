@@ -1,0 +1,128 @@
+@import 'tailwindcss';
+
+/* Light/dark is driven by tokens; also let `dark:` follow the resolved theme. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+@theme inline {
+  --color-bg: var(--c-bg);
+  --color-surface: var(--c-surface);
+  --color-sunken: var(--c-sunken);
+  --color-raised: var(--c-raised);
+  --color-line: var(--c-line);
+  --color-line-strong: var(--c-line-strong);
+  --color-fg: var(--c-fg);
+  --color-fg-2: var(--c-fg-2);
+  --color-fg-3: var(--c-fg-3);
+  --color-inverse: var(--c-inverse);
+  --color-on-inverse: var(--c-on-inverse);
+  --color-scrim: var(--c-scrim);
+  --color-magenta: var(--c-magenta);
+  --color-lavender: var(--c-lavender);
+
+  --radius-sm: var(--r-sm);
+  --radius-md: var(--r-md);
+  --radius-lg: var(--r-lg);
+  --radius-xl: var(--r-xl);
+  --radius-blob: var(--r-blob);
+
+  --shadow-1: var(--sh-1);
+  --shadow-2: var(--sh-2);
+  --shadow-3: var(--sh-3);
+
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display);
+  --font-mono: var(--font-mono);
+
+  --spacing: var(--space);
+
+  --text-step-n2: var(--step-n2);
+  --text-step-n1: var(--step-n1);
+  --text-step-0: var(--step-0);
+  --text-step-1: var(--step-1);
+  --text-step-2: var(--step-2);
+  --text-step-3: var(--step-3);
+  --text-step-4: var(--step-4);
+  --text-step-5: var(--step-5);
+
+  --ease-standard: var(--ease-standard);
+  --ease-enter: var(--ease-enter);
+  --ease-ink: var(--ease-ink);
+}
+
+@theme {
+  /* Container-query breakpoints (slot width, not viewport). Mobile-first. */
+  --container-tablet: 37.5rem; /* 600 */
+  --container-desk: 64rem; /* 1024 */
+  --container-wide: 85rem; /* 1360 */
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    background: var(--c-bg);
+    color: var(--c-fg);
+    font-family: var(--font-body);
+    font-size: var(--step-0);
+    line-height: var(--leading-body);
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    line-height: var(--leading-heading);
+    letter-spacing: -0.015em;
+    font-weight: 650;
+    font-stretch: var(--display-stretch);
+    text-wrap: balance;
+  }
+  p { text-wrap: pretty; }
+  ::selection { background: var(--c-fg); color: var(--c-bg); }
+  :focus-visible {
+    outline: 2px solid var(--c-focus);
+    outline-offset: 2px;
+    border-radius: var(--r-sm);
+  }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  input, button, select, textarea { font: inherit; color: inherit; }
+  [hidden] { display: none !important; }
+}
+
+@layer utilities {
+  .tnum { font-variant-numeric: tabular-nums; }
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .measure { max-width: var(--measure); }
+  .pb-safe { padding-bottom: max(env(safe-area-inset-bottom), 0px); }
+  .touch-target { min-height: 44px; min-width: 44px; }
+  .skeleton {
+    background: linear-gradient(90deg, var(--c-sunken) 0%, var(--c-line) 40%, var(--c-sunken) 80%);
+    background-size: 300% 100%;
+    animation: shimmer 1.4s var(--ease-standard) infinite;
+  }
+}
+
+@keyframes shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -50% 0; }
+}
+
+/* Reduced motion: OS setting, or the lab's "Reduce motion" override. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+[data-motion='reduce'] *, [data-motion='reduce'] *::before, [data-motion='reduce'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
