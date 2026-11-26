@@ -1,7 +1,8 @@
 import { useId, type ReactNode } from 'react'
 import { Icon, type IconName } from '../components/Icon'
 import { metrics, weekly, type Severity } from '../data/mock'
-import { Avatar, Btn, Card, Glyph, H, MONO, Octo, Spark, Tx, cl, eBack, eOut, pr, type Pal } from './kit'
+import { Avatar, Btn, Card, Glyph, H, MONO, Octo, Spark, Tx, btnW, cl, eBack, eOut, pr, type Pal } from './kit'
+import { capTop, mid, textW } from './measure'
 
 export const typed = (s: string, p: number) => s.slice(0, Math.round(s.length * cl(p)))
 
@@ -92,56 +93,73 @@ const ACT = { x: 1418, y: 430, w: 302, h: 420 }
 const briefL1 = 'Two criticals need a human.'
 const briefL2 = 'I handled the other 41 overnight.'
 
+// Dashboard cards share one inset (28) on every side.
+const IN = 28
 function Briefing({ P, typeP = 1, press = 0, lines = [briefL1, briefL2] }: { P: Pal; typeP?: number; press?: number; lines?: [string, string] }) {
-  const [briefL1, briefL2] = lines
+  const [l1, l2] = lines
   const { x, y, w, h } = BRIEF
-  const total = briefL1.length + briefL2.length
-  const n = Math.round(total * typeP)
+  const n = Math.round((l1.length + l2.length) * typeP)
+  const av = 56, X = x + IN + av + 20
+  const b1 = y + IN + capTop(26)
+  const by = y + h - IN - 48
+  const bw = btnW('Review 2', 20, 22)
   return (
     <g>
       <Card x={x} y={y} w={w} h={h} P={P} fill={P.secSoft} />
-      <Octo x={x + 62} y={y + 66} size={70} />
-      <Tx x={x + 118} y={y + 62} size={29} fill={P.fg}>{briefL1.slice(0, n)}</Tx>
-      <Tx x={x + 118} y={y + 100} size={29} fill={P.fg}>{briefL2.slice(0, Math.max(0, n - briefL1.length))}</Tx>
-      <Btn x={x + 40} y={y + 128} w={150} h={48} size={20} label="Review 2" P={P} primary press={press} />
-      <Tx x={x + 214} y={y + 159} size={20} w={560} fill={P.fg}>What did you close?</Tx>
+      <Octo x={x + IN + av / 2} y={y + IN + av / 2} size={av} />
+      <Tx x={X} y={b1} size={26} fill={P.fg}>{l1.slice(0, n)}</Tx>
+      <Tx x={X} y={b1 + 36} size={26} fill={P.fg}>{l2.slice(0, Math.max(0, n - l1.length))}</Tx>
+      <Btn x={X} y={by} w={bw} h={48} size={20} label="Review 2" P={P} primary press={press} />
+      <Tx x={X + bw + 20} y={by + 24 + mid(20)} size={20} w={560} fill={P.fg}>What did you close?</Tx>
     </g>
   )
 }
 
 export function Kpi({ P, box, value, label, delta, series, draw = 1 }: { P: Pal; box: typeof KPI1; value: string; label: string; delta: string; series: number[]; draw?: number }) {
   const { x, y, w, h } = box
+  const foot = y + h - IN - 4
   return (
     <g>
       <Card x={x} y={y} w={w} h={h} P={P} />
-      <Tx x={x + 28} y={y + 92} size={58} w={660} fill={P.fg} ls={-1}>{value}</Tx>
-      <Spark x={x + w - 128} y={y + 38} w={100} h={50} data={series} draw={draw} stroke={P.fg} />
-      <Tx x={x + 28} y={y + 152} size={21} fill={P.fg2}>{label}</Tx>
-      <Tx x={x + w - 28} y={y + 152} size={21} w={640} anchor="end" fill={P.fg}>{delta}</Tx>
+      <Tx x={x + IN} y={y + IN + capTop(58)} size={58} w={660} fill={P.fg} ls={-1}>{value}</Tx>
+      <Spark x={x + w - IN - 100} y={y + IN} w={100} h={44} data={series} draw={draw} stroke={P.fg} />
+      <Tx x={x + IN} y={foot} size={21} fill={P.fg2}>{label}</Tx>
+      <Tx x={x + w - IN} y={foot} size={21} w={640} anchor="end" fill={P.fg}>{delta}</Tx>
     </g>
   )
 }
 
 function Chart({ P, barsP = 1, tip = 0 }: { P: Pal; barsP?: number; tip?: number }) {
   const { x, y, w } = CHART
-  const top = 60, bx = x + 74, bw = w - 104, base = y + 380, bh = 178
+  const titleY = y + IN + capTop(24), totalY = titleY + 24 + capTop(54)
+  const top = 60, bx = x + IN + 34, base = y + CHART.h - IN - 8, bh = base - (totalY + 40), bw = x + w - IN - bx
   const slot = bw / weekly.length
   return (
     <g>
       <Card x={x} y={y} w={w} h={CHART.h} P={P} />
-      <Tx x={x + 30} y={y + 50} size={24} w={620} fill={P.fg}>Alerts closed</Tx>
-      <Tx x={x + 30} y={y + 120} size={54} w={660} fill={P.fg}>603</Tx>
-      <Tx x={x + 150} y={y + 118} size={21} fill={P.fg2}>last 14 days · 86% by Ink</Tx>
-      <rect x={x + w - 230} y={y + 34} width={14} height={14} rx={3} fill={P.fg} />
-      <Tx x={x + w - 208} y={y + 48} size={19} fill={P.fg2}>Ink</Tx>
-      <rect x={x + w - 150} y={y + 34} width={14} height={14} rx={3} fill={P.lineS} />
-      <Tx x={x + w - 128} y={y + 48} size={19} fill={P.fg2}>People</Tx>
+      <Tx x={x + IN} y={titleY} size={24} w={620} fill={P.fg}>Alerts closed</Tx>
+      <Tx x={x + IN} y={totalY} size={54} w={660} fill={P.fg}>603</Tx>
+      <Tx x={x + IN + textW('603', 54, 660) + 16} y={totalY} size={21} fill={P.fg2}>last 14 days · 86% by Ink</Tx>
+      {(() => {
+        // Legend, right-aligned on the title row: swatch 14, gap 8, label; 20 between items.
+        const pW = textW('People', 19), iW = textW('Ink', 19)
+        const xP = x + w - IN - pW - 8 - 14, xI = xP - 20 - iW - 8 - 14
+        const cy = y + IN + 9
+        return (
+          <g>
+            <rect x={xI} y={cy - 7} width={14} height={14} rx={3} fill={P.fg} />
+            <Tx x={xI + 22} y={cy + mid(19)} size={19} fill={P.fg2}>Ink</Tx>
+            <rect x={xP} y={cy - 7} width={14} height={14} rx={3} fill={P.lineS} />
+            <Tx x={xP + 22} y={cy + mid(19)} size={19} fill={P.fg2}>People</Tx>
+          </g>
+        )
+      })()}
       {[0, 20, 40, 60].map((v) => {
         const ly = base - (v / top) * bh
         return (
           <g key={v}>
-            <line x1={bx} x2={x + w - 30} y1={ly} y2={ly} stroke={v === 0 ? P.lineS : P.line} strokeWidth={1.5} />
-            <Tx x={bx - 12} y={ly + 6} size={16} anchor="end" fill={P.fg3}>{v}</Tx>
+            <line x1={bx} x2={x + w - IN} y1={ly} y2={ly} stroke={v === 0 ? P.lineS : P.line} strokeWidth={1.5} />
+            <Tx x={bx - 12} y={ly + mid(16)} size={16} anchor="end" fill={P.fg3}>{v}</Tx>
           </g>
         )
       })}
@@ -159,9 +177,17 @@ function Chart({ P, barsP = 1, tip = 0 }: { P: Pal; barsP?: number; tip?: number
       })}
       {tip > 0 && (
         <g opacity={tip} transform={`translate(${bx + 12.5 * slot} ${base - ((weekly[12].ink + weekly[12].human) / top) * bh - 18})`}>
-          <rect x={-104} y={-74} width={208} height={66} rx={14} fill={P.inv} />
-          <Tx x={0} y={-46} size={18} w={640} anchor="middle" fill={P.onInv}>Nov 25</Tx>
-          <Tx x={0} y={-20} size={17} anchor="middle" fill={P.onInv}>Ink 55 · People 6</Tx>
+          {(() => {
+            const pad = 14, tw = Math.max(textW('Nov 25', 18, 640), textW('Ink 55 · People 6', 17)) + pad * 2
+            const th = pad * 2 + capTop(18) + 24 + 4
+            return (
+              <g>
+                <rect x={-tw / 2} y={-th - 8} width={tw} height={th} rx={12} fill={P.inv} />
+                <Tx x={-tw / 2 + pad} y={-th - 8 + pad + capTop(18)} size={18} w={640} fill={P.onInv}>Nov 25</Tx>
+                <Tx x={-tw / 2 + pad} y={-th - 8 + pad + capTop(18) + 24} size={17} fill={P.onInv}>Ink 55 · People 6</Tx>
+              </g>
+            )
+          })()}
         </g>
       )}
     </g>
@@ -169,22 +195,33 @@ function Chart({ P, barsP = 1, tip = 0 }: { P: Pal; barsP?: number; tip?: number
 }
 
 const acts: [boolean, string, string, string][] = [
-  [true, '', 'Closed 6 duplicates', '2m'], [false, 'DM', 'Took the bucket alert', '18m'], [true, '', 'Linked 3 alerts', '34m'],
-  [false, 'TL', 'Approved an IP block', '2h'], [false, 'MO', 'Saved a view', '3h'], [true, '', 'Wrote the digest', '5h'],
+  [true, '', 'Closed 6 duplicates', '2m'], [false, 'DM', 'Took the bucket', '18m'], [true, '', 'Linked 3 alerts', '34m'],
+  [false, 'TL', 'Approved IP block', '2h'], [false, 'MO', 'Saved a view', '3h'], [true, '', 'Wrote the digest', '5h'],
 ]
+/** Trim text with an ellipsis so it never runs into its neighbour. */
+const fit = (t: string, size: number, max: number) => {
+  if (textW(t, size) <= max) return t
+  let s = t
+  while (s.length > 1 && textW(s + '…', size) > max) s = s.slice(0, -1)
+  return s.trimEnd() + '…'
+}
 function Activity({ P }: { P: Pal }) {
   const { x, y, w, h } = ACT
+  const r = 18, rowH = 52, first = y + IN + capTop(24) + 24 + r
   return (
     <g>
       <Card x={x} y={y} w={w} h={h} P={P} />
-      <Tx x={x + 28} y={y + 50} size={24} w={620} fill={P.fg}>Activity</Tx>
-      {acts.map(([ink, who, text, when], i) => (
-        <g key={i}>
-          <Avatar x={x + 46} y={y + 104 + i * 52} r={18} P={P} ink={ink} label={who} />
-          <Tx x={x + 76} y={y + 111 + i * 52} size={18} fill={P.fg2}>{text}</Tx>
-          <Tx x={x + w - 24} y={y + 111 + i * 52} size={17} anchor="end" fill={P.fg3}>{when}</Tx>
-        </g>
-      ))}
+      <Tx x={x + IN} y={y + IN + capTop(24)} size={24} w={620} fill={P.fg}>Activity</Tx>
+      {acts.map(([ink, who, text, when], i) => {
+        const cy = first + i * rowH
+        return (
+          <g key={i}>
+            <Avatar x={x + IN + r} y={cy} r={r} P={P} ink={ink} label={who} />
+            <Tx x={x + IN + r * 2 + 12} y={cy + mid(17)} size={17} fill={P.fg2}>{fit(text, 17, w - IN * 2 - r * 2 - 12 - textW(when, 16) - 12)}</Tx>
+            <Tx x={x + w - IN} y={cy + mid(16)} size={16} anchor="end" fill={P.fg3}>{when}</Tx>
+          </g>
+        )
+      })}
     </g>
   )
 }
@@ -253,25 +290,33 @@ export function PhoneList({ P, tapCard = 0, contained = 0 }: { P: Pal; tapCard?:
       <Tx x={58} y={93} size={20} w={680} fill={P.fg}>inkwell</Tx>
       <g transform="translate(330 74)" style={{ color: P.fg2 }}><Icon name="search" size={24} /></g>
       <Tx x={20} y={160} size={34} w={660} fill={P.fg} ls={-0.6}>Alerts</Tx>
-      {[['◆ Critical 2', true, 20, 128], ['● High 4', false, 158, 98], ['○ Medium 3', false, 266, 112]].map(([l, on, cx, w]) => (
-        <g key={l as string}>
-          <rect x={cx as number} y={184} width={w as number} height={38} rx={19} fill={on ? P.inv : P.surface} stroke={on ? 'none' : P.line} />
-          <Tx x={(cx as number) + (w as number) / 2} y={209} size={15} w={600} anchor="middle" fill={on ? P.onInv : P.fg2}>{l as string}</Tx>
-        </g>
-      ))}
+      {(() => {
+        let cx = 20
+        return [['◆ Critical 2', true], ['● High 4', false], ['○ Medium 3', false]].map(([l, on]) => {
+          const w = textW(l as string, 15, 600) + 28
+          const x = cx
+          cx += w + 8
+          return (
+            <g key={l as string}>
+              <rect x={x} y={184} width={w} height={38} rx={19} fill={on ? P.inv : P.surface} stroke={on ? 'none' : P.line} />
+              <Tx x={x + w / 2} y={203 + mid(15)} size={15} w={600} anchor="middle" fill={on ? P.onInv : P.fg2}>{l as string}</Tx>
+            </g>
+          )
+        })
+      })()}
       {phCards.map(([sev, title, meta, who], i) => {
         const y = 240 + i * 132
         const s = i === 0 ? 1 - 0.04 * Math.sin(Math.PI * tapCard) : 1
         const isC = i === 0 && contained > 0
         return (
           <g key={title} transform={`translate(195 ${y + 60}) scale(${s}) translate(-195 ${-(y + 60)})`} opacity={isC ? 1 - 0.55 * contained : 1}>
-            <rect x={14} y={y} width={362} height={120} rx={24} fill={P.surface} stroke={P.line} strokeWidth={1.2} />
-            <Glyph sev={sev} x={38} y={y + 32} s={12} fill={P.fg} />
-            <Tx x={52} y={y + 37} size={15} w={620} fill={P.fg}>{sev === 'critical' ? 'Critical' : 'High'}</Tx>
-            <Tx x={352} y={y + 37} size={14} anchor="end" fill={P.fg3}>{['6m', '22m', '41m'][i]}</Tx>
-            <Tx x={30} y={y + 70} size={19} w={600} fill={P.fg}>{title}</Tx>
-            <Tx x={30} y={y + 100} size={15} fill={P.fg3}>{isC ? 'corp-identity · Contained' : meta}</Tx>
-            <Avatar x={346} y={y + 94} r={14} P={P} label={who || undefined} />
+            <rect x={20} y={y} width={350} height={120} rx={24} fill={P.surface} stroke={P.line} strokeWidth={1.2} />
+            <Glyph sev={sev} x={40 + 6} y={y + 20 + 9} s={12} fill={P.fg} />
+            <Tx x={40 + 20} y={y + 20 + 9 + mid(15)} size={15} w={620} fill={P.fg}>{sev === 'critical' ? 'Critical' : 'High'}</Tx>
+            <Tx x={350} y={y + 20 + 9 + mid(14)} size={14} anchor="end" fill={P.fg3}>{['6m', '22m', '41m'][i]}</Tx>
+            <Tx x={40} y={y + 66} size={19} w={600} fill={P.fg}>{title}</Tx>
+            <Tx x={40} y={y + 120 - 20 - 4} size={15} fill={P.fg3}>{isC ? 'corp-identity · Contained' : meta}</Tx>
+            <Avatar x={350 - 14} y={y + 120 - 20 - 14} r={14} P={P} label={who || undefined} />
           </g>
         )
       })}
@@ -288,29 +333,37 @@ export function PhoneList({ P, tapCard = 0, contained = 0 }: { P: Pal; tapCard?:
   )
 }
 
+/** Phone detail screen: everything on a 20px gutter; the Ink box hugs its content. */
+export const PHONE_BTN = { x: 20, y: 451, w: 350, h: 58 }
 export function PhoneDetail({ P, o, press, done, toast, hideBtn = false }: { P: Pal; o: number; press: number; done: boolean; toast: number; hideBtn?: boolean }) {
+  const G = 20, BX = 20, BW = 350, BY = 272, IP = 20, av = 44
+  const TX = BX + IP + av + 12
+  const l1 = BY + IP + capTop(18)
+  const conf = l1 + 26 * 2 + 30
+  const barY = conf + 12
+  const boxH = barY + 8 + IP - BY
   return (
     <g opacity={o}>
-      <g transform="translate(18 66)" style={{ color: P.fg }}><Icon name="arrowLeft" size={26} /></g>
-      <Tx x={20} y={170} size={32} w={660} fill={P.fg} ls={-0.6}>Impossible travel</Tx>
-      <Tx x={20} y={208} size={32} w={660} fill={P.fg} ls={-0.6}>for m.chen</Tx>
-      <Glyph sev="critical" x={27} y={240} s={13} fill={P.fg} />
-      <Tx x={42} y={246} size={16} w={620} fill={P.fg}>Critical · Open · 6m</Tx>
-      <rect x={14} y={276} width={362} height={250} rx={24} fill={P.secSoft} />
-      <Octo x={50} y={318} size={48} />
+      <g transform={`translate(${G} 56)`} style={{ color: P.fg }}><Icon name="arrowLeft" size={26} /></g>
+      <Tx x={G} y={170} size={32} w={660} fill={P.fg} ls={-0.6}>Impossible travel</Tx>
+      <Tx x={G} y={208} size={32} w={660} fill={P.fg} ls={-0.6}>for m.chen</Tx>
+      <Glyph sev="critical" x={G + 6.5} y={240} s={13} fill={P.fg} />
+      <Tx x={G + 22} y={240 + mid(16)} size={16} w={620} fill={P.fg}>Critical · Open · 6m</Tx>
+      <rect x={BX} y={BY} width={BW} height={boxH} rx={24} fill={P.secSoft} />
+      <Octo x={BX + IP + av / 2} y={BY + IP + av / 2} size={av} />
       {['Rotterdam and Lagos sign-ins', '4 minutes apart. The Lagos', 'session used an old token.'].map((l, i) => (
-        <Tx key={l} x={84} y={314 + i * 28} size={18} fill={P.fg}>{l}</Tx>
+        <Tx key={l} x={TX} y={l1 + i * 26} size={18} fill={P.fg}>{l}</Tx>
       ))}
-      <Tx x={84} y={410} size={15} w={620} fill={P.sec}>97% confidence</Tx>
-      <rect x={84} y={430} width={260} height={8} rx={4} fill={P.sunken} />
-      <rect x={84} y={430} width={252} height={8} rx={4} fill={P.sec} />
-      {!hideBtn && <Btn x={20} y={556} w={350} h={58} size={20} label="Revoke all sessions" P={P} primary press={press} done={done} />}
-      <Btn x={20} y={624} w={350} h={58} size={20} label="Force MFA re-enroll" P={P} />
+      <Tx x={TX} y={conf} size={15} w={620} fill={P.sec}>97% confidence</Tx>
+      <rect x={TX} y={barY} width={BX + BW - IP - TX} height={8} rx={4} fill={P.sunken} />
+      <rect x={TX} y={barY} width={(BX + BW - IP - TX) * 0.97} height={8} rx={4} fill={P.sec} />
+      {!hideBtn && <Btn x={PHONE_BTN.x} y={PHONE_BTN.y} w={PHONE_BTN.w} h={PHONE_BTN.h} size={20} label="Revoke all sessions" P={P} primary press={press} done={done} />}
+      <Btn x={PHONE_BTN.x} y={PHONE_BTN.y + PHONE_BTN.h + 12} w={PHONE_BTN.w} h={PHONE_BTN.h} size={20} label="Force MFA re-enroll" P={P} />
       {toast > 0 && (
         <g opacity={cl(toast * 3)} transform={`translate(0 ${(1 - eOut(cl(toast * 2))) * 30})`}>
-          <rect x={20} y={694} width={350} height={56} rx={28} fill={P.inv} />
-          <Tx x={44} y={729} size={17} fill={P.onInv}>Sessions revoked</Tx>
-          <Tx x={346} y={729} size={17} w={700} anchor="end" fill={P.onInv}>Undo</Tx>
+          <rect x={G} y={694} width={350} height={56} rx={28} fill={P.inv} />
+          <Tx x={G + 24} y={694 + 28 + mid(17)} size={17} fill={P.onInv}>Sessions revoked</Tx>
+          <Tx x={G + 350 - 24} y={694 + 28 + mid(17)} size={17} w={700} anchor="end" fill={P.onInv}>Undo</Tx>
         </g>
       )}
     </g>

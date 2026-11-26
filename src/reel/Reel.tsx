@@ -7,6 +7,7 @@ import { useCalm } from '../design/prefs'
 import { spring } from '../design/tokens'
 import { Defs, H, LAV, MAG, W } from './kit'
 import { CHAPTERS, DURATION, SHEET_URLS, StoryStage } from './story'
+import { preloadFonts } from './measure'
 
 /* ------------------------------------------------------------- timeline */
 // Day → night → dawn on the real product; see story.tsx.
@@ -26,7 +27,7 @@ const POSTER = 1.6
 export function ReelPlayer() {
   const calm = useCalm()
   // Warm the 3D sprite sheets so the first frames never flash.
-  useEffect(() => { SHEET_URLS.forEach((u) => { const i = new Image(); i.src = u }) }, [])
+  useEffect(() => { SHEET_URLS.forEach((u) => { const i = new Image(); i.src = u }); preloadFonts() }, [])
   // Debug/deep-link: "#t=12.5" opens paused on that frame (used for frame-by-frame review).
   const deep = typeof location !== 'undefined' ? Number(/t=([\d.]+)/.exec(location.hash)?.[1]) : NaN
   const [t, setT] = useState(Number.isFinite(deep) ? deep : POSTER)

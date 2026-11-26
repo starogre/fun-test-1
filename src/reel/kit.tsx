@@ -1,5 +1,6 @@
 import { useId, type ReactNode } from 'react'
 import { Octopus } from '../components/Octopus'
+import { mid, textW } from './measure'
 import type { Severity } from '../data/mock'
 
 /* ------------------------------------------------------------------ stage */
@@ -119,17 +120,24 @@ export function Spark({ x, y, w, h, data, draw = 1, stroke, fill = true }: { x: 
   )
 }
 
-export function Btn({ x, y, w, h = 56, label, P, primary, press = 0, done, size = 22 }: { x: number; y: number; w: number; h?: number; label: string; P: Pal; primary?: boolean; press?: number; done?: boolean; size?: number }) {
+export function Btn({ x, y, w, h = 56, label, doneLabel = 'Approved', P, primary, press = 0, done, size = 22 }: { x: number; y: number; w: number; h?: number; label: string; doneLabel?: string; P: Pal; primary?: boolean; press?: number; done?: boolean; size?: number }) {
   const s = 1 - 0.06 * Math.sin(Math.PI * cl(press))
   const cx = x + w / 2, cy = y + h / 2
+  const text = done ? doneLabel : label
+  // The check and the label are centered together as one group.
+  const ck = done ? size * 0.85 : 0, gap = done ? size * 0.45 : 0
+  const total = ck + gap + textW(text, size, 600)
+  const x0 = cx - total / 2
   return (
     <g transform={`translate(${cx} ${cy}) scale(${s}) translate(${-cx} ${-cy})`}>
       <rect x={x} y={y} width={w} height={h} rx={h / 2} fill={done ? P.sunken : primary ? P.pri : 'none'} stroke={primary && !done ? 'none' : P.lineS} strokeWidth={1.5} />
-      {done && <path d={`M${x + 26} ${cy}l7 7 13-15`} fill="none" stroke={P.fg2} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />}
-      <Tx x={done ? cx + 14 : cx} y={cy + size * 0.36} size={size} w={600} anchor="middle" fill={done ? P.fg2 : primary ? P.onPri : P.fg}>{done ? 'Approved' : label}</Tx>
+      {done && <path d={`M${x0} ${cy}l${ck * 0.36} ${ck * 0.36} ${ck * 0.64} ${-ck * 0.7}`} fill="none" stroke={P.fg2} strokeWidth={size * 0.13} strokeLinecap="round" strokeLinejoin="round" />}
+      <Tx x={x0 + ck + gap} y={cy + mid(size)} size={size} w={600} fill={done ? P.fg2 : primary ? P.onPri : P.fg}>{text}</Tx>
     </g>
   )
 }
+/** Width a Btn needs for its label with even horizontal padding. */
+export const btnW = (label: string, size = 22, padX = 28, alt?: string) => Math.max(textW(label, size, 600), alt ? textW(alt, size, 600) + size * 1.3 : 0) + padX * 2
 
 /** Pointer with a press ripple. `press` 0..1 animates one click. */
 export function Cursor({ x, y, press = 0, o = 1, finger }: { x: number; y: number; press?: number; o?: number; finger?: boolean }) {
@@ -142,31 +150,6 @@ export function Cursor({ x, y, press = 0, o = 1, finger }: { x: number; y: numbe
       ) : (
         <path transform={`translate(${x} ${y}) scale(${1 - 0.12 * Math.sin(Math.PI * press)})`} d="M0 0L0 34L9 26L16 41L23 38L16 23L28 23Z" fill="#fff" stroke="#111" strokeWidth={2.5} strokeLinejoin="round" />
       )}
-    </g>
-  )
-}
-
-/**
- * Spec tag: one short, readable label next to the thing it names.
- * A dot on the subject, a short tick, and a solid pill. Screen space.
- */
-export function Tag({ x, y, text, p, P, side = 'right' }: { x: number; y: number; text: string; p: number; P: Pal; side?: 'left' | 'right' | 'up' | 'down' }) {
-  if (p <= 0) return null
-  const e = eOut(cl(p * 1.6))
-  const tw = text.length * 15.5 + 48
-  const d = 54
-  const [ex, ey] = side === 'right' ? [x + d, y] : side === 'left' ? [x - d, y] : side === 'up' ? [x, y - d] : [x, y + d]
-  const px = side === 'right' ? ex : side === 'left' ? ex - tw : ex - tw / 2
-  const py = side === 'up' ? ey - 58 : side === 'down' ? ey : ey - 29
-  return (
-    <g opacity={cl(p * 3)}>
-      <circle cx={x} cy={y} r={8} fill={P.sec} />
-      <circle cx={x} cy={y} r={8 + 10 * e} fill="none" stroke={P.sec} strokeWidth={2} opacity={1 - e} />
-      <line x1={x} y1={y} x2={lerp(x, ex, e)} y2={lerp(y, ey, e)} stroke={P.sec} strokeWidth={3} />
-      <g transform={`translate(${(1 - e) * (side === 'left' ? 12 : side === 'right' ? -12 : 0)} ${(1 - e) * (side === 'up' ? 10 : side === 'down' ? -10 : 0)})`} opacity={e}>
-        <rect x={px} y={py} width={tw} height={58} rx={29} fill={P.inv} />
-        <Tx x={px + tw / 2} y={py + 39} size={28} w={620} anchor="middle" fill={P.onInv}>{text}</Tx>
-      </g>
     </g>
   )
 }

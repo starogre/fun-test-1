@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react'
 import { Icon } from '../components/Icon'
 import {
-  Blobs, Cursor, DARK, Glyph, LIGHT, Octo, Tx, bloomBlobs, camAt, camT, cl, eBack, eIn, eIO, eOut, inkEdge, kf, lerp, pr, type Cam, type Pal,
+  Blobs, Btn, Cursor, DARK, Glyph, LIGHT, Octo, Tx, btnW, bloomBlobs, camAt, camT, cl, eBack, eIn, eIO, eOut, inkEdge, kf, lerp, pr, type Cam, type Pal,
 } from './kit'
-import { BRIEF, FloodRow, KPI1, Overview, Phone, PhoneDetail, WIN, Window, flood, survivorY, survivors } from './parts'
+import { capTop, mid, SP, textW } from './measure'
+import { BRIEF, FloodRow, PHONE_BTN, KPI1, Overview, Phone, PhoneDetail, WIN, Window, flood, survivorY, survivors } from './parts'
 
 /*
  * Story: a day → night → dawn loop on the real product.
@@ -101,15 +102,50 @@ const Snap = ({ t, at, x = 0, y = 0, children }: { t: number; at: number; x?: nu
   if (e <= 0) return null
   return <g opacity={cl(e * 3)} transform={`translate(${x} ${y}) scale(${0.6 + 0.4 * e}) translate(${-x} ${-y})`}>{children}</g>
 }
-function Pill({ x, y, w, h = 64, label, fill, color, stroke, size = 26, done }: { x: number; y: number; w: number; h?: number; label: string; fill: string; color: string; stroke?: string; size?: number; done?: boolean }) {
+/* ------------------------------------------------------- box model */
+// Every component below is laid out on one scale: hero cards inset 48, chat 32,
+// gaps 24 / 16 / 12, pills and bubbles sized from measured text with even padding,
+// and text placed by cap height so it is optically centered in its box.
+const PAD = 48
+
+function Pill({ x, y, label, fill, color, stroke, size = 24, h, padX, anchor = 'start' }: { x: number; y: number; label: string; fill: string; color: string; stroke?: string; size?: number; h?: number; padX?: number; anchor?: 'start' | 'middle' | 'end' }) {
+  const H = h ?? Math.round(size * 2.2)
+  const px = padX ?? Math.round(size * 0.95)
+  const W = textW(label, size, 620) + px * 2
+  const x0 = anchor === 'start' ? x : anchor === 'end' ? x - W : x - W / 2
   return (
     <g>
-      <rect x={x} y={y} width={w} height={h} rx={h / 2} fill={fill} stroke={stroke} strokeWidth={stroke ? 2 : 0} />
-      {done && <path transform={`translate(${x + 34} ${y + h / 2}) scale(0.55)`} d="M-22 0l14 14 30-32" fill="none" stroke={color} strokeWidth={9} strokeLinecap="round" strokeLinejoin="round" />}
-      <Tx x={x + w / 2 + (done ? 14 : 0)} y={y + h / 2 + size * 0.36} size={size} w={620} anchor="middle" fill={color}>{label}</Tx>
+      <rect x={x0} y={y} width={W} height={H} rx={H / 2} fill={fill} stroke={stroke} strokeWidth={stroke ? 2 : 0} />
+      <Tx x={x0 + W / 2} y={y + H / 2 + mid(size)} size={size} w={620} anchor="middle" fill={color}>{label}</Tx>
     </g>
   )
 }
+const pillW = (label: string, size = 24, padX?: number) => textW(label, size, 620) + (padX ?? Math.round(size * 0.95)) * 2
+
+/** A text box with the same padding on all four sides; sized from the full text so typing never reflows it. */
+const bubbleSize = (full: string[], size: number, lineH: number, pad: number) => ({
+  w: Math.max(...full.map((l) => textW(l, size))) + pad * 2,
+  h: pad * 2 + capTop(size) + (full.length - 1) * lineH + size * 0.22,
+})
+function Bubble({ x, y, shown, full, size, lineH, pad, fill, color, align = 'left', tail }: { x: number; y: number; shown: string[]; full: string[]; size: number; lineH: number; pad: number; fill: string; color: string; align?: 'left' | 'right'; tail?: 'tl' | 'tr' | 'br' | 'bl' }) {
+  const { w, h } = bubbleSize(full, size, lineH, pad)
+  const x0 = align === 'left' ? x : x - w
+  const r = Math.min(22, h / 2), t = 6
+  const R = { tl: tail === 'tl' ? t : r, tr: tail === 'tr' ? t : r, br: tail === 'br' ? t : r, bl: tail === 'bl' ? t : r }
+  const d = `M${x0 + R.tl} ${y}H${x0 + w - R.tr}Q${x0 + w} ${y} ${x0 + w} ${y + R.tr}V${y + h - R.br}Q${x0 + w} ${y + h} ${x0 + w - R.br} ${y + h}H${x0 + R.bl}Q${x0} ${y + h} ${x0} ${y + h - R.bl}V${y + R.tl}Q${x0} ${y} ${x0 + R.tl} ${y}Z`
+  return (
+    <g>
+      <path d={d} fill={fill} />
+      {shown.map((l, i) => <Tx key={i} x={x0 + pad} y={y + pad + capTop(size) + i * lineH} size={size} fill={color}>{l}</Tx>)}
+    </g>
+  )
+}
+/** Split a typed-out character count across lines. */
+const typeLines = (full: string[], p: number) => {
+  let n = Math.round(full.join('').length * cl(p))
+  return full.map((l) => { const s = l.slice(0, Math.max(0, n)); n -= l.length; return s })
+}
+
 function Spinner({ t, P }: { t: number; P: Pal }) {
   return (
     <g transform={`rotate(${(t * 420) % 360})`}>
@@ -130,152 +166,212 @@ function Cap({ t, a, b, x, y, title, line, P, size = 72, inline }: { t: number; 
     <g opacity={op} transform={`translate(0 ${dy})`}>
       <Tx x={x} y={y} size={size} w={700} fill={P.fg} ls={-size * 0.02}>{title}</Tx>
       {line && (inline
-        ? <Tx x={x + title.length * size * 0.56 + 22} y={y} size={size * 0.62} fill={P.fg2}>{line}</Tx>
-        : <Tx x={x + 3} y={y + size * 0.62 + 8} size={30} fill={P.fg2}>{line}</Tx>)}
+        ? <Tx x={x + textW(title, size, 700) - size * 0.02 * title.length + SP.lg} y={y} size={size * 0.62} fill={P.fg2}>{line}</Tx>
+        : <Tx x={x + 3} y={y + SP.md + size * 0.42} size={30} fill={P.fg2}>{line}</Tx>)}
     </g>
   )
 }
 
 /* ---------------------------------------------------------- hero layers */
 const D = DARK, Lt = LIGHT
-const lyScan: Layer = () => (<g><Octo x={-200} y={0} size={64} animate={false} /><Tx x={-150} y={14} size={40} w={620} fill={D.fg}>Scan for gaps</Tx></g>)
+
+// Scan for gaps: icon + label, even 40 padding.
+const SCAN = { size: 40, icon: 64, gap: 18, pad: 40 }
+const scanSize = () => ({ w: SCAN.pad * 2 + SCAN.icon + SCAN.gap + textW('Scan for gaps', SCAN.size, 620), h: 128 })
+const lyScan: Layer = () => {
+  const { w } = scanSize()
+  const L = -w / 2 + SCAN.pad
+  return (<g><Octo x={L + SCAN.icon / 2} y={0} size={SCAN.icon} animate={false} /><Tx x={L + SCAN.icon + SCAN.gap} y={mid(SCAN.size)} size={SCAN.size} w={620} fill={D.fg}>Scan for gaps</Tx></g>)
+}
 const lySpin: Layer = (t) => <Spinner t={t} P={D} />
+// Mirrors the dashboard Kpi card (302×200, inset 28) so the lift-out is seamless.
 const kpiMini = (v: string): Layer => () => (
   <g>
-    <Tx x={-123} y={-8} size={58} w={660} fill={Lt.fg} ls={-1}>{v}</Tx>
-    <Tx x={-123} y={52} size={21} fill={Lt.fg2}>Coverage</Tx>
+    <Tx x={-123} y={-100 + 28 + capTop(58)} size={58} w={660} fill={Lt.fg} ls={-1}>{v}</Tx>
+    <Tx x={-123} y={100 - 28 - 4} size={21} fill={Lt.fg2}>Coverage</Tx>
   </g>
 )
 const lyKpi78 = kpiMini('78%')
 const lyKpi95 = kpiMini('95%')
+
+// Coverage: header row (label + chip) / big number + goal / bar, inset 48.
+const COV = { w: 880, h: 322 }
 const lyCoverage: Layer = (t) => {
   const v = lerp(78, 95, eOut(pr(t, 0.45, 1.5)))
+  const L = -COV.w / 2 + PAD, R = COV.w / 2 - PAD, T = -COV.h / 2 + PAD, B = COV.h / 2 - PAD
+  const headH = 48, hc = T + headH / 2
+  const num = T + headH + 28 + capTop(130)
+  const barW = R - L
   return (
     <g>
-      <Tx x={-390} y={-100} size={30} fill={Lt.fg2}>Endpoint coverage</Tx>
-      <Tx x={-390} y={52} size={130} w={700} fill={Lt.fg} ls={-4}>{Math.round(v)}%</Tx>
-      <Tx x={390} y={52} size={26} anchor="end" fill={Lt.fg3}>goal 95%</Tx>
-      <rect x={-390} y={96} width={780} height={20} rx={10} fill={Lt.sunken} />
-      <rect x={-390} y={96} width={780 * (v / 100)} height={20} rx={10} fill={Lt.pri} />
-      <rect x={-390 + 780 * 0.95 - 2} y={86} width={4} height={40} rx={2} fill={Lt.fg} />
-      <Snap t={t} at={1.5} x={300} y={-112}>
-        <rect x={200} y={-138} width={200} height={52} rx={26} fill={Lt.secSoft} />
-        <Tx x={300} y={-103} size={24} w={620} anchor="middle" fill={Lt.sec}>+107 laptops</Tx>
+      <Tx x={L} y={hc + mid(30)} size={30} fill={Lt.fg2}>Endpoint coverage</Tx>
+      <Tx x={L - 6} y={num} size={130} w={700} fill={Lt.fg} ls={-4}>{Math.round(v)}%</Tx>
+      <Tx x={R} y={num} size={26} anchor="end" fill={Lt.fg3}>goal 95%</Tx>
+      <rect x={L} y={B - 20} width={barW} height={20} rx={10} fill={Lt.sunken} />
+      <rect x={L} y={B - 20} width={barW * (v / 100)} height={20} rx={10} fill={Lt.pri} />
+      <rect x={L + barW * 0.95 - 2} y={B - 30} width={4} height={40} rx={2} fill={Lt.fg} />
+      <Snap t={t} at={1.5} x={R - pillW('+107 laptops', 22) / 2} y={hc}>
+        <Pill x={R} y={T} h={headH} anchor="end" size={22} label="+107 laptops" fill={Lt.secSoft} color={Lt.sec} />
       </Snap>
     </g>
   )
 }
+
+// Ink suggestion: avatar | text column (2 lines, caption, buttons), inset 48.
+const SUG = { avatar: 88, size: 34, lineH: 46, btn: 26, btnH: 64, lines: ['svc-backup-old was switched back on', 'from an unmanaged laptop.'] }
+const sugSize = () => {
+  const btnRow = btnW('Disable account', SUG.btn, 30, 'Disabled') + SP.sm + pillW('Ask Jonah', SUG.btn, 30)
+  const col = Math.max(...SUG.lines.map((l) => textW(l, SUG.size)), btnRow)
+  const content = capTop(SUG.size) + SUG.lineH + 40 + SP.lg + SUG.btnH
+  return { w: PAD * 2 + SUG.avatar + SP.lg + col, h: Math.round(PAD * 2 + content) }
+}
 const lySuggest: Layer = (t) => {
+  const { w, h } = sugSize()
   const done = t > 1.0
   const pz = pr(t, 0.85, 1.1)
+  const L = -w / 2 + PAD, T = -h / 2 + PAD
+  const X = L + SUG.avatar + SP.lg
+  const b1 = T + capTop(SUG.size), b2 = b1 + SUG.lineH, b3 = b2 + 40, bt = b3 + SP.lg
+  const w1 = btnW('Disable account', SUG.btn, 30, 'Disabled')
   return (
     <g>
-      <rect x={-500} y={-150} width={1000} height={300} fill={Lt.secSoft} />
-      <Octo x={-405} y={-48} size={92} />
-      <Tx x={-340} y={-50} size={34} fill={Lt.fg}>svc-backup-old was switched back on</Tx>
-      <Tx x={-340} y={-6} size={34} fill={Lt.fg}>from an unmanaged laptop.</Tx>
-      <Tx x={-340} y={36} size={24} w={600} fill={Lt.sec}>Ink suggests</Tx>
-      <g transform={`translate(-220 102) scale(${1 - 0.07 * Math.sin(Math.PI * pz)}) translate(220 -102)`}>
-        <Pill x={-340} y={70} w={240} label={done ? 'Disabled' : 'Disable account'} fill={done ? Lt.sunken : Lt.pri} color={done ? Lt.fg2 : Lt.onPri} done={done} />
-      </g>
-      <Pill x={-84} y={70} w={200} label="Ask Jonah" fill="none" stroke={Lt.lineS} color={Lt.fg} />
+      <rect x={-w / 2} y={-h / 2} width={w} height={h} fill={Lt.secSoft} />
+      <Octo x={L + SUG.avatar / 2} y={T + SUG.avatar / 2} size={SUG.avatar} />
+      <Tx x={X} y={b1} size={SUG.size} fill={Lt.fg}>{SUG.lines[0]}</Tx>
+      <Tx x={X} y={b2} size={SUG.size} fill={Lt.fg}>{SUG.lines[1]}</Tx>
+      <Tx x={X} y={b3} size={24} w={600} fill={Lt.sec}>Ink suggests</Tx>
+      <Btn x={X} y={bt} w={w1} h={SUG.btnH} size={SUG.btn} label="Disable account" doneLabel="Disabled" P={Lt} primary press={pz} done={done} />
+      <Pill x={X + w1 + SP.sm} y={bt} h={SUG.btnH} size={SUG.btn} padX={30} label="Ask Jonah" fill="none" stroke={Lt.lineS} color={Lt.fg} />
     </g>
   )
 }
+export const SUG_BTN = () => { const { w, h } = sugSize(); return { x: -w / 2 + PAD + SUG.avatar + SP.lg + btnW('Disable account', SUG.btn, 30, 'Disabled') / 2, y: -h / 2 + PAD + capTop(SUG.size) + SUG.lineH + 40 + SP.lg + SUG.btnH / 2 } }
+
 const lyRow: Layer = () => (
   <g>
     <Glyph sev="critical" x={-370} y={0} s={18} fill={D.fg} />
-    <Tx x={-338} y={9} size={26} w={640} fill={D.fg}>Impossible travel for m.chen</Tx>
+    <Tx x={-338} y={mid(26)} size={26} w={640} fill={D.fg}>Impossible travel for m.chen</Tx>
   </g>
 )
-const readLines = ['Sign-ins from Rotterdam and Lagos,', '4 minutes apart. The Lagos session', 'used a token from before the reset.']
+
+// Ink's read: avatar | 3 lines | confidence ring, then an evidence chip row; inset 48.
+const READ = { avatar: 96, size: 31, lineH: 46, ring: 140, chip: 21, chipH: 44, lines: ['Sign-ins from Rotterdam and Lagos,', '4 minutes apart. The Lagos session', 'used a token from before the reset.'], chips: ['Okta sign-in logs', 'Token 7f3a', 'HR: not travelling'] }
+const readSize = () => {
+  const col = Math.max(...READ.lines.map((l) => textW(l, READ.size)))
+  const top = Math.max(capTop(READ.size) + READ.lineH * 2 + 8, READ.ring)
+  return { w: Math.round(PAD * 2 + READ.avatar + SP.lg + col + 40 + READ.ring), h: Math.round(PAD * 2 + top + SP.lg + READ.chipH) }
+}
 const lyRead: Layer = (t) => {
-  let n = Math.round(readLines.join('').length * pr(t, 0.25, 1.15))
+  const { w, h } = readSize()
+  const L = -w / 2 + PAD, R = w / 2 - PAD, T = -h / 2 + PAD, B = h / 2 - PAD
+  const X = L + READ.avatar + SP.lg
+  const shown = typeLines(READ.lines, pr(t, 0.25, 1.15))
   const ring = eOut(pr(t, 1.05, 1.65))
-  const R = 62, C = 2 * Math.PI * R
+  const r = (READ.ring - 12) / 2, C = 2 * Math.PI * r
+  const cx = R - READ.ring / 2, cy = T + READ.ring / 2
+  let chipX = X
   return (
     <g>
-      <Octo x={-440} y={-104} size={96} />
-      {readLines.map((l, i) => {
-        const s = l.slice(0, Math.max(0, n))
-        n -= l.length
-        return <Tx key={i} x={-372} y={-104 + i * 46} size={31} fill={D.fg}>{s}</Tx>
-      })}
-      <circle cx={400} cy={-76} r={R} fill="none" stroke={D.line} strokeWidth={12} />
-      <circle cx={400} cy={-76} r={R} fill="none" stroke={D.sec} strokeWidth={12} strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - 0.97 * ring)} transform="rotate(-90 400 -76)" />
-      <Tx x={400} y={-64} size={32} w={700} anchor="middle" fill={D.fg}>{Math.round(97 * ring)}%</Tx>
-      {['Okta sign-in logs', 'Token 7f3a', 'HR: not travelling'].map((c, i) => {
-        const x = -372 + [0, 250, 432][i]
-        const cw = c.length * 12 + 40
+      <Octo x={L + READ.avatar / 2} y={T + READ.avatar / 2} size={READ.avatar} />
+      {shown.map((l, i) => <Tx key={i} x={X} y={T + capTop(READ.size) + i * READ.lineH} size={READ.size} fill={D.fg}>{l}</Tx>)}
+      <circle cx={cx} cy={cy} r={r} fill="none" stroke={D.line} strokeWidth={12} />
+      <circle cx={cx} cy={cy} r={r} fill="none" stroke={D.sec} strokeWidth={12} strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - 0.97 * ring)} transform={`rotate(-90 ${cx} ${cy})`} />
+      <Tx x={cx} y={cy + mid(32)} size={32} w={700} anchor="middle" fill={D.fg}>{Math.round(97 * ring)}%</Tx>
+      {READ.chips.map((c, i) => {
+        const cw = pillW(c, READ.chip, 18)
+        const x = chipX
+        chipX += cw + SP.sm
         return (
-          <Snap key={c} t={t} at={1.55 + i * 0.1} x={x + cw / 2} y={102}>
-            <rect x={x} y={78} width={cw} height={48} rx={24} fill="none" stroke={D.lineS} strokeWidth={2} />
-            <Tx x={x + cw / 2} y={110} size={21} anchor="middle" fill={D.fg2}>{c}</Tx>
+          <Snap key={c} t={t} at={1.55 + i * 0.1} x={x + cw / 2} y={B - READ.chipH / 2}>
+            <Pill x={x} y={B - READ.chipH} h={READ.chipH} size={READ.chip} padX={18} label={c} fill="none" stroke={D.lineS} color={D.fg2} />
           </Snap>
         )
       })}
     </g>
   )
 }
+
+// Sign-in map: title / dot-grid map / footer, inset 40.
+const MAP = { w: 760, h: 460, pad: 40 }
 const lyMap: Layer = (t) => {
+  const L = -MAP.w / 2 + MAP.pad, T = -MAP.h / 2 + MAP.pad, B = MAP.h / 2 - MAP.pad
   const arc = eIO(pr(t, 0.25, 0.95))
-  const a = { x: -220, y: -10 }, b = { x: 190, y: 90 }
-  const d = `M${a.x} ${a.y}Q${(a.x + b.x) / 2 + 60} ${a.y - 170} ${b.x} ${b.y}`
+  const a = { x: -200, y: 0 }, b = { x: 190, y: 70 }
+  const d = `M${a.x} ${a.y}Q${(a.x + b.x) / 2 + 60} ${a.y - 160} ${b.x} ${b.y}`
   return (
     <g>
-      <Tx x={-330} y={-170} size={28} w={620} fill={D.fg}>Sign-ins · m.chen</Tx>
-      {Array.from({ length: 13 * 5 }).map((_, i) => <circle key={i} cx={-320 + (i % 13) * 53} cy={-110 + Math.floor(i / 13) * 52} r={2.6} fill={D.lineS} />)}
+      <Tx x={L} y={T + capTop(28)} size={28} w={620} fill={D.fg}>Sign-ins · m.chen</Tx>
+      {Array.from({ length: 13 * 5 }).map((_, i) => <circle key={i} cx={-318 + (i % 13) * 53} cy={-120 + Math.floor(i / 13) * 52} r={2.6} fill={D.lineS} />)}
       <path d={d} fill="none" stroke={D.fg} strokeWidth={5} strokeLinecap="round" pathLength={1000} strokeDasharray={`${1000 * arc} 1000`} />
       <circle cx={a.x} cy={a.y} r={11} fill={D.fg} />
-      <Tx x={a.x - 24} y={a.y + 46} size={22} fill={D.fg2}>Rotterdam 13:05</Tx>
+      <Tx x={a.x} y={a.y + 24 + capTop(22)} size={22} anchor="middle" fill={D.fg2}>Rotterdam 13:05</Tx>
       <Snap t={t} at={0.9} x={b.x} y={b.y}>
         <circle cx={b.x} cy={b.y} r={11} fill={D.pri} />
-        <Tx x={b.x - 70} y={b.y + 46} size={22} fill={D.fg2}>Lagos 13:09</Tx>
+        <Tx x={b.x} y={b.y + 24 + capTop(22)} size={22} anchor="middle" fill={D.fg2}>Lagos 13:09</Tx>
       </Snap>
-      <Snap t={t} at={1.05} x={-180} y={180}><Tx x={-330} y={192} size={38} w={700} fill={D.fg}>4 min · 4,750 km</Tx></Snap>
+      <Snap t={t} at={1.05} x={-180} y={B - 14}><Tx x={L} y={B - 4} size={38} w={700} fill={D.fg}>4 min · 4,750 km</Tx></Snap>
     </g>
   )
 }
-const lyRevoke: Layer = () => <Tx x={0} y={15} size={42} w={650} anchor="middle" fill={D.onPri}>Revoke all sessions</Tx>
+
+const REV = { size: 42, padX: 56, h: 120 }
+const revSize = () => ({ w: textW('Revoke all sessions', REV.size, 650) + REV.padX * 2, h: REV.h })
+const lyRevoke: Layer = () => <Tx x={0} y={mid(REV.size)} size={REV.size} w={650} anchor="middle" fill={D.onPri}>Revoke all sessions</Tx>
 const lySearch: Layer = () => (
   <g style={{ color: Lt.fg3 }}>
-    <g transform="translate(-100 -10)"><Icon name="search" size={20} /></g>
-    <Tx x={-74} y={7} size={19} fill={Lt.fg3}>Search or ask Ink</Tx>
+    <g transform={`translate(${-113 + 16} -10)`}><Icon name="search" size={20} /></g>
+    <Tx x={-113 + 16 + 20 + 10} y={mid(19)} size={19} fill={Lt.fg3}>Search or ask Ink</Tx>
   </g>
 )
+
+// Ask Ink chat: header / divider / user bubble (right) / Ink row (avatar + bubble) / actions / input. Inset 32.
+const CHAT = { w: 900, pad: SP.xl }
 const chatAnswer = ['43 alerts overnight. I closed 41.', 'Two needed you: m.chen’s sessions were', 'revoked at 03:14, and you approved it.', 'The invoices bucket is private again.']
+/** Chat height from its parts: header, divider, user bubble, Ink bubble, actions, input. */
+const chatSize = () => {
+  const user = bubbleSize(['what happened overnight?'], 22, 0, 16), ink = bubbleSize(chatAnswer, 24, 34, 20)
+  const h = CHAT.pad + 40 + SP.md + SP.lg + user.h + SP.md + ink.h + SP.md + 48 + SP.xl + 60 + CHAT.pad
+  return { w: CHAT.w, h: Math.round(h) }
+}
 const lyChat: Layer = (t) => {
   const q = 'what happened overnight?'
   const sent = t > 1.6
-  let n = Math.round(chatAnswer.join('').length * pr(t, 2.0, 3.6))
+  const { h: CH } = chatSize()
+  const L = -CHAT.w / 2 + CHAT.pad, R = CHAT.w / 2 - CHAT.pad, T = -CH / 2 + CHAT.pad, B = CH / 2 - CHAT.pad
+  const headH = 40
+  const divY = T + headH + SP.md
+  const uTop = divY + SP.lg
+  const user = bubbleSize([q], 22, 0, 16)
+  const iTop = uTop + user.h + SP.md
+  const av = 36
+  const ix = L + av + SP.sm
+  const ink = bubbleSize(chatAnswer, 24, 34, 20)
+  const aTop = iTop + ink.h + SP.md
+  const inH = 60
   return (
     <g>
-      <Octo x={-392} y={-268} size={44} />
-      <Tx x={-360} y={-258} size={26} w={640} fill={Lt.fg}>Ask Ink</Tx>
-      <line x1={-450} x2={450} y1={-226} y2={-226} stroke={Lt.line} strokeWidth={2} />
+      <Octo x={L + headH / 2} y={T + headH / 2} size={headH} />
+      <Tx x={L + headH + SP.sm} y={T + headH / 2 + mid(26)} size={26} w={640} fill={Lt.fg}>Ask Ink</Tx>
+      <line x1={-CHAT.w / 2} x2={CHAT.w / 2} y1={divY} y2={divY} stroke={Lt.line} strokeWidth={2} />
       {sent && (
-        <Snap t={t} at={1.6} x={300} y={-176}>
-          <rect x={140} y={-204} width={290} height={56} rx={28} fill={Lt.inv} />
-          <Tx x={285} y={-168} size={22} anchor="middle" fill={Lt.onInv}>{q}</Tx>
+        <Snap t={t} at={1.6} x={R - user.w / 2} y={uTop + user.h / 2}>
+          <Bubble x={R} y={uTop} align="right" tail="br" shown={[q]} full={[q]} size={22} lineH={0} pad={16} fill={Lt.inv} color={Lt.onInv} />
         </Snap>
       )}
       {t > 1.9 && (
-        <Snap t={t} at={1.9} x={-80} y={-20}>
-          <Octo x={-400} y={-96} size={40} animate={false} />
-          <rect x={-366} y={-130} width={760} height={200} rx={26} fill={Lt.secSoft} />
-          {chatAnswer.map((l, i) => {
-            const s = l.slice(0, Math.max(0, n))
-            n -= l.length
-            return <Tx key={i} x={-336} y={-86 + i * 40} size={25} fill={Lt.fg}>{s}</Tx>
-          })}
+        <Snap t={t} at={1.9} x={ix + ink.w / 2} y={iTop + ink.h / 2}>
+          <Octo x={L + av / 2} y={iTop + av / 2} size={av} animate={false} />
+          <Bubble x={ix} y={iTop} tail="tl" shown={typeLines(chatAnswer, pr(t, 2.0, 3.6))} full={chatAnswer} size={24} lineH={34} pad={20} fill={Lt.secSoft} color={Lt.fg} />
         </Snap>
       )}
-      <Snap t={t} at={3.7} x={-260} y={118}>
-        <Pill x={-366} y={92} w={220} h={52} size={22} label="Open report" fill={Lt.pri} color={Lt.onPri} />
-        <Pill x={-132} y={92} w={200} h={52} size={22} label="Undo revoke" fill="none" stroke={Lt.lineS} color={Lt.fg} />
+      <Snap t={t} at={3.7} x={ix + 120} y={aTop + 24}>
+        <Pill x={ix} y={aTop} h={48} size={21} padX={22} label="Open report" fill={Lt.pri} color={Lt.onPri} />
+        <Pill x={ix + pillW('Open report', 21, 22) + SP.sm} y={aTop} h={48} size={21} padX={22} label="Undo revoke" fill="none" stroke={Lt.lineS} color={Lt.fg} />
       </Snap>
-      <rect x={-430} y={210} width={860} height={70} rx={35} fill={Lt.sunken} />
-      <Tx x={-396} y={254} size={24} fill={sent ? Lt.fg3 : Lt.fg}>{sent ? 'Ask a follow-up' : typed(q, pr(t, 0.3, 1.3))}</Tx>
+      <rect x={L} y={B - inH} width={R - L} height={inH} rx={inH / 2} fill={Lt.sunken} />
+      <Tx x={L + SP.lg} y={B - inH / 2 + mid(24)} size={24} fill={sent ? Lt.fg3 : Lt.fg}>{sent ? 'Ask a follow-up' : typed(q, pr(t, 0.3, 1.3))}</Tx>
+      <circle cx={R - inH / 2} cy={B - inH / 2} r={inH / 2 - 8} fill={sent ? Lt.lineS : Lt.pri} />
+      <g transform={`translate(${R - inH / 2 - 10} ${B - inH / 2 - 10})`} style={{ color: '#fff' }}><Icon name="send" size={20} /></g>
     </g>
   )
 }
@@ -290,7 +386,7 @@ const HERO_R = { cx: 1300, cy: 500 }
 function Day({ t }: { t: number }) {
   const cam = camDay(t)
   const lifted = t >= 6.0 && t < 10.75
-  const veil = 0.84 * Math.min(pr(t, 6.1, 6.6), 1 - pr(t, 9.9, 10.4))
+  const veil = 0.9 * Math.min(pr(t, 6.1, 6.6), 1 - pr(t, 9.9, 10.4))
   return (
     <g>
       <rect width={1920} height={1080} fill={Lt.stage} />
@@ -304,13 +400,13 @@ function Day({ t }: { t: number }) {
         t={t}
         presses={[2.9, 10.55]}
         keys={[
-          { at: 2.25, cx: 960, cy: 520, w: 560, h: 128, r: 64, L: lyScan, dw: 560 },
+          { at: 2.25, cx: 960, cy: 520, ...scanSize(), r: 64, L: lyScan, dw: scanSize().w },
           { at: 3.15, cx: 960, cy: 520, w: 150, h: 150, r: 75, L: lySpin, dw: 150 },
           { at: 3.5, cx: OCTO_SLOT[0], cy: OCTO_SLOT[1], w: 64, h: 64, r: 32, L: lySpin, dw: 150 },
           { at: 4.45, hide: true },
           { at: 6.0, jump: true, cx: KPI_SLOT.x + KPI_SLOT.w / 2, cy: KPI_SLOT.y + KPI_SLOT.h / 2, w: KPI_SLOT.w, h: KPI_SLOT.h, r: 24, fill: Lt.surface, L: lyKpi78, dw: 302 },
-          { at: 6.25, ...HERO_R, w: 880, h: 380, r: 52, fill: Lt.surface, L: lyCoverage, dw: 880 },
-          { at: 8.5, ...HERO_R, w: 1000, h: 300, r: 52, fill: Lt.secSoft, L: lySuggest, dw: 1000 },
+          { at: 6.25, ...HERO_R, ...COV, r: 44, fill: Lt.surface, L: lyCoverage, dw: COV.w },
+          { at: 8.5, ...HERO_R, ...sugSize(), r: 44, fill: Lt.secSoft, L: lySuggest, dw: sugSize().w },
           { at: 10.0, cx: KPI_SLOT.x + KPI_SLOT.w / 2, cy: KPI_SLOT.y + KPI_SLOT.h / 2, w: KPI_SLOT.w, h: KPI_SLOT.h, r: 24, fill: Lt.surface, L: lyKpi95, dw: 302 },
           { at: 10.75, hide: true },
         ]}
@@ -353,7 +449,7 @@ const CAM_N: [number, number, number, number][] = [[0, 960, 540, 0.86], [2.2, 96
 const camN = (n: number) => camAt(n, CAM_N)
 const ROW_SLOT = toS(camN(6.6), { x: 880, y: survivorY[0], w: 820, h: 64 })
 const PH_X = 1220, PH_Y = 110, PH_S = 0.98
-const BTN_SLOT = { x: PH_X + 20 * PH_S, y: PH_Y + 556 * PH_S, w: 350 * PH_S, h: 58 * PH_S }
+const BTN_SLOT = { x: PH_X + PHONE_BTN.x * PH_S, y: PH_Y + PHONE_BTN.y * PH_S, w: PHONE_BTN.w * PH_S, h: PHONE_BTN.h * PH_S }
 const HERO_L = { cx: 700, cy: 500 }
 
 function AlertsView({ n }: { n: number }) {
@@ -398,7 +494,7 @@ function AlertsView({ n }: { n: number }) {
 function Night({ n }: { n: number }) {
   const cam = camN(n)
   const alerts = n >= 2.0
-  const veil = 0.78 * pr(n, 6.8, 7.3)
+  const veil = 0.88 * pr(n, 6.8, 7.3)
   const phoneIn = spring(pr(n, 11.2, 11.9) / 1)
   const landed = n >= 12.75
   const tap = pr(n, 13.4, 13.65)
@@ -424,10 +520,10 @@ function Night({ n }: { n: number }) {
         t={n}
         keys={[
           { at: 6.6, jump: true, cx: ROW_SLOT.x + ROW_SLOT.w / 2, cy: ROW_SLOT.y + ROW_SLOT.h / 2, w: ROW_SLOT.w, h: ROW_SLOT.h, r: 22, fill: D.surface, L: lyRow, dw: 820 },
-          { at: 6.85, ...HERO_L, w: 1040, h: 400, r: 52, fill: D.secSoft, L: lyRead, dw: 1040 },
-          { at: 9.4, ...HERO_L, w: 760, h: 460, r: 52, fill: D.surface, L: lyMap, dw: 760 },
-          { at: 11.0, cx: 860, cy: 600, w: 560, h: 120, r: 60, fill: D.pri, L: lyRevoke, dw: 560 },
-          { at: 12.1, cx: BTN_SLOT.x + BTN_SLOT.w / 2, cy: BTN_SLOT.y + BTN_SLOT.h / 2, w: BTN_SLOT.w, h: BTN_SLOT.h, r: BTN_SLOT.h / 2, fill: D.pri, L: lyRevoke, dw: 560 },
+          { at: 6.85, ...HERO_L, ...readSize(), r: 44, fill: D.secSoft, L: lyRead, dw: readSize().w },
+          { at: 9.4, ...HERO_L, w: MAP.w, h: MAP.h, r: 44, fill: D.surface, L: lyMap, dw: MAP.w },
+          { at: 11.0, cx: 860, cy: 600, ...revSize(), r: 60, fill: D.pri, L: lyRevoke, dw: revSize().w },
+          { at: 12.1, cx: BTN_SLOT.x + BTN_SLOT.w / 2, cy: BTN_SLOT.y + BTN_SLOT.h / 2, w: BTN_SLOT.w, h: BTN_SLOT.h, r: BTN_SLOT.h / 2, fill: D.pri, L: lyRevoke, dw: revSize().w },
           { at: 12.75, hide: true },
         ]}
         shadow={0.4}
@@ -448,7 +544,7 @@ const SEARCH_SLOT = toS(camM(1.9), { x: WIN.x + 24, y: WIN.y + 112, w: 226, h: 5
 
 function Morning({ m }: { m: number }) {
   const cam = camM(m)
-  const veil = Math.min(1, 0.8 * pr(m, 2.2, 2.7) + pr(m, 7.6, 8.1))
+  const veil = Math.min(1, 0.9 * pr(m, 2.2, 2.7) + pr(m, 7.6, 8.1))
   return (
     <g>
       <rect width={1920} height={1080} fill={Lt.stage} />
@@ -461,8 +557,8 @@ function Morning({ m }: { m: number }) {
         presses={[1.85]}
         keys={[
           { at: 1.95, jump: true, cx: SEARCH_SLOT.x + SEARCH_SLOT.w / 2, cy: SEARCH_SLOT.y + SEARCH_SLOT.h / 2, w: SEARCH_SLOT.w, h: SEARCH_SLOT.h, r: SEARCH_SLOT.h / 2, fill: Lt.surface, L: lySearch, dw: 226 },
-          { at: 2.2, cx: 1150, cy: 520, w: 900, h: 640, r: 40, fill: Lt.surface, L: lyChat, dw: 900 },
-          { at: 8.0, cx: 960, cy: 470, w: 0, h: 0, r: 0, fill: Lt.surface, L: lyChat, dw: 900 },
+          { at: 2.2, cx: 1150, cy: 520, ...chatSize(), r: 36, fill: Lt.surface, L: lyChat, dw: CHAT.w },
+          { at: 8.0, cx: 960, cy: 470, w: 0, h: 0, r: 0, fill: Lt.surface, L: lyChat, dw: CHAT.w },
           { at: 8.45, hide: true },
         ]}
       />
@@ -524,13 +620,13 @@ export const CHAPTERS = [
   { id: 'end', label: 'End card', start: M0 + 7.9, desc: 'inkwell. Black Hat USA, booth 2417.' },
 ]
 
-const CURSOR: [number, number, number][] = [
+const cursorKeys = (): [number, number, number][] => { const sb = SUG_BTN(); return [
   [2.25, 1320, 820], [2.8, 1000, 526], [3.1, 1010, 540], [3.6, 1320, 820],
-  [8.8, 1500, 920], [9.25, 1082, 604], [9.6, 1090, 612], [10.0, 1450, 880],
+  [8.8, 1500, 920], [9.25, HERO_R.cx + sb.x, HERO_R.cy + sb.y], [9.6, HERO_R.cx + sb.x + 8, HERO_R.cy + sb.y + 8], [10.0, 1450, 880],
   [N0 + 1.0, 900, 820], [N0 + 1.7, 375, 377], [N0 + 2.0, 385, 385], [N0 + 2.4, 700, 700],
-  [N0 + 12.8, 1500, 900], [N0 + 13.3, 1411, 685], [N0 + 13.8, 1420, 700], [N0 + 14.2, 1560, 900],
+  [N0 + 12.8, 1500, 900], [N0 + 13.3, BTN_SLOT.x + BTN_SLOT.w / 2, BTN_SLOT.y + BTN_SLOT.h / 2], [N0 + 13.8, BTN_SLOT.x + BTN_SLOT.w / 2 + 8, BTN_SLOT.y + BTN_SLOT.h / 2 + 12], [N0 + 14.2, 1560, 900],
   [M0 + 1.0, 900, 820], [M0 + 1.75, 390, 273], [M0 + 2.0, 400, 285], [M0 + 2.4, 800, 700],
-]
+] }
 const CURSOR_ON: [number, number, boolean][] = [[2.25, 3.6, false], [8.8, 10.0, false], [N0 + 1.0, N0 + 2.4, false], [N0 + 12.8, N0 + 14.2, true], [M0 + 1.0, M0 + 2.4, false]]
 const PRESSES = [2.9, 9.35, N0 + 1.8, N0 + 13.4, M0 + 1.85]
 
@@ -551,6 +647,7 @@ export function StoryStage({ t, calm }: { t: number; calm: boolean }) {
   } else body = <Morning m={t - M0} />
 
   const on = CURSOR_ON.find(([a, b]) => t >= a && t <= b)
+  const CURSOR = cursorKeys()
   const cx = kf(t, CURSOR.map(([a, x]) => [a, x])), cy = kf(t, CURSOR.map(([a, , y]) => [a, y]))
   const pz = PRESSES.find((p) => t >= p && t <= p + 0.3)
   return (

@@ -8,6 +8,38 @@ Each step below was drafted, then critiqued from the seat of a product marketing
 manager prepping for Black Hat, then revised. The critiques are kept so the
 reasoning is visible.
 
+## Revision 8 · component structure pass
+
+**Feedback:** the person's chat bubble and the dialog didn't have even padding;
+check every component in the reel.
+
+**Cause:** pills, bubbles, chips, captions and buttons used hard-coded widths and
+eyeballed text offsets, so padding varied with each label and containers had empty
+bands.
+
+**Fix:** a shared box model for the whole reel (`src/reel/measure.ts`):
+- Text is **measured in the real font** (canvas `measureText`, cached, re-measured
+  once Bricolage loads), so every pill, bubble, chip, button, tooltip and caption
+  is sized from its content plus fixed padding.
+- Text is placed by **cap height**, so it is optically centered in its box.
+- **One spacing scale:** 8 / 12 / 16 / 24 / 32 / 48. Hero cards inset 48 (map 40),
+  chat 32, dashboard cards 28, phone screens on a 20 gutter.
+- **Containers hug content:** the chat panel, Ink's bubble, the suggestion card,
+  Ink's read card and the phone's Ink box take their height from what is inside.
+- Bubbles are sized from the **full** text, so typing never reflows them.
+- "Approved" / "Disabled" states center the check and label as one group.
+- Activity rows are fitted to the space left of the timestamp.
+
+| Component | Before | After |
+|---|---|---|
+| User chat bubble | fixed 290 wide, text centered by guess | text + 16 on every side |
+| Ink chat bubble | fixed 760 × 200, empty lower band | text + 20 on every side |
+| Chat panel | 640 tall, uneven insets | 32 inset, height from content |
+| Buttons and chips | fixed widths | label + even padding |
+| Coverage / suggestion / read cards | mixed 40–60 insets | 48 on every side |
+| Dashboard cards | 50 top vs 28 left | 28 on every side |
+| Phone detail | mixed 14 / 20 gutters, empty box space | 20 gutter, box hugs content |
+
 ## Revision 7 · Ink in 3D and 2D, sized to the moment (current)
 
 **Feedback:** remove the eye bags and blush; richer, less translucent head; quicker,
