@@ -7,16 +7,18 @@
   /* One stage, the octopus is the hero; two rows of controls float at the bottom. */
   :root {
     --bg: #efefed; --fg: #121212; --fg2: #5a5a55; --chip: #ffffff; --line: #d9d9d5;
-    --pri: #c2127a; --on-pri: #ffffff; --sec: #6b4fd8;
+    --pri: #c2127a; --on-pri: #ffffff; --sec: #6b4fd8; --glow: #fbf6ff;
     --font: "Bricolage Grotesque", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   }
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) { --bg: #0b0b0b; --fg: #f2f2f1; --fg2: #a7a7a3; --chip: #191919; --line: #2c2c2c; --pri: #ff4db0; --on-pri: #16000c; --sec: #c7b8ff; color-scheme: dark; }
+    :root:not([data-theme="light"]) { --bg: #0b0b0b; --fg: #f2f2f1; --fg2: #a7a7a3; --chip: #191919; --line: #2c2c2c; --pri: #ff4db0; --on-pri: #16000c; --sec: #c7b8ff; --glow: #2a1530; color-scheme: dark; }
   }
-  :root[data-theme="dark"] { --bg: #0b0b0b; --fg: #f2f2f1; --fg2: #a7a7a3; --chip: #191919; --line: #2c2c2c; --pri: #ff4db0; --on-pri: #16000c; --sec: #c7b8ff; color-scheme: dark; }
+  :root[data-theme="dark"] { --bg: #0b0b0b; --fg: #f2f2f1; --fg2: #a7a7a3; --chip: #191919; --line: #2c2c2c; --pri: #ff4db0; --on-pri: #16000c; --sec: #c7b8ff; --glow: #2a1530; color-scheme: dark; }
 
   html, body { height: 100%; }
   body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font); overflow: hidden; -webkit-font-smoothing: antialiased; }
+  /* Soft studio backdrop: a lit center fading into the page tone, like a sweep under a softbox. */
+  .stage { background: radial-gradient(60% 55% at 50% 42%, var(--glow) 0%, var(--bg) 70%); }
   .stage { position: relative; height: 100%; }
   canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
   canvas:active { cursor: grabbing; }
@@ -53,7 +55,7 @@
   button:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
   .fallback[hidden] { display: none; }
   body.render header, body.render .controls, body.render .say { display: none; }
-  html:has(body.render), body.render { background: transparent; }
+  html:has(body.render), body.render, body.render .stage { background: transparent; }
   .fallback { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px; color: var(--fg2); }
 </style>
 
@@ -103,13 +105,13 @@ catch (e) { document.getElementById('fallback').hidden = false; throw e; }
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = 1.0;
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.VSMShadowMap; // very soft, blurred contact shadows
 
 const scene = new THREE.Scene();
 const pmrem = new THREE.PMREMGenerator(renderer);
-scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.08).texture; // blurrier env = softer reflections
 
 const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 100);
 camera.position.set(0, 2.6, 9);
@@ -118,21 +120,24 @@ controls.target.set(0, -0.55, 0);
 Object.assign(controls, { enableZoom: false, enablePan: false, enableDamping: true, minPolarAngle: 0.75, maxPolarAngle: 1.7 });
 
 /* ---------------------------------------------------------------- lights */
-scene.add(new THREE.HemisphereLight(0xffffff, 0xd8ccff, 0.4));
-const key = new THREE.DirectionalLight(0xfff2ec, 2.3);
+// Soft, atmospheric rig: pink-white sky, lavender bounce, a gentle warm key,
+// a lavender fill from the right and a magenta kicker from behind.
+scene.add(new THREE.HemisphereLight(0xfff0f8, 0xc9b6ff, 0.55));
+const key = new THREE.DirectionalLight(0xfff1e6, 1.55);
 key.position.set(3, 6, 4.5);
 key.castShadow = true;
 key.shadow.mapSize.set(2048, 2048);
 Object.assign(key.shadow.camera, { left: -4.5, right: 4.5, top: 4.5, bottom: -4.5, near: 1, far: 20 });
-key.shadow.radius = 10;
+key.shadow.radius = 22;
+key.shadow.blurSamples = 24;
 key.shadow.bias = -0.0004;
 key.shadow.normalBias = 0.02;
 scene.add(key);
-const rim = new THREE.DirectionalLight(0xc7b8ff, 1.5);
+const rim = new THREE.DirectionalLight(0xff6cc4, 1.3);
 rim.position.set(-4, 3, -4.5);
 scene.add(rim);
-const fill = new THREE.DirectionalLight(0xffc4e4, 0.55);
-fill.position.set(-3.5, 0, 3.5);
+const fill = new THREE.DirectionalLight(0xc7b8ff, 0.9);
+fill.position.set(4, 0.5, 3);
 scene.add(fill);
 
 /* ------------------------------------------------------------ materials */
@@ -145,8 +150,24 @@ const headColorAt = (y, out = new THREE.Color()) => {
   out.copy(SKIN_LO).lerp(SKIN_HI, THREE.MathUtils.smoothstep(y, -0.75, 0.6));
   return out.lerp(SKIN_TOP, 0.35 * THREE.MathUtils.smoothstep(y, 0.6, 1.0));
 };
-const skinProps = { roughness: 0.34, clearcoat: 0.7, clearcoatRoughness: 0.22, sheen: 0.25, sheenColor: new THREE.Color('#ffd0ea'), sheenRoughness: 0.6, envMapIntensity: 0.75 };
-const skin = new THREE.MeshPhysicalMaterial({ vertexColors: true, ...skinProps });
+const skinProps = { roughness: 0.46, clearcoat: 0.55, clearcoatRoughness: 0.38, sheen: 0.5, sheenColor: new THREE.Color('#ffd6ee'), sheenRoughness: 0.7, envMapIntensity: 0.6 };
+/**
+ * Soft skin: a lavender fresnel rim and a warm pink "subsurface" lift, added as
+ * emissive light so shadows read pink rather than grey.
+ */
+function soften(mat, rim = 0xc9b2ff, sss = 0xff3fa2, rimK = 0.5, sssK = 0.08) {
+  mat.onBeforeCompile = (sh) => {
+    sh.uniforms.uRim = { value: new THREE.Color(rim).multiplyScalar(rimK) };
+    sh.uniforms.uSss = { value: new THREE.Color(sss).multiplyScalar(sssK) };
+    sh.fragmentShader = sh.fragmentShader
+      .replace('void main() {', 'uniform vec3 uRim; uniform vec3 uSss;\nvoid main() {')
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        float ndv = saturate(dot(normalize(normal), normalize(vViewPosition)));
+        totalEmissiveRadiance += uRim * pow(1.0 - ndv, 2.6) + uSss * (0.6 + 0.4 * (1.0 - ndv));`);
+  };
+  return mat;
+}
+const skin = soften(new THREE.MeshPhysicalMaterial({ vertexColors: true, ...skinProps }));
 
 /* ----------------------------------------------------------------- body */
 const ink = new THREE.Group();      // position, spin, lean
@@ -176,15 +197,15 @@ body.add(head);
 /* ------------------------------------------------------------------ face */
 const EYE_R = 0.27;
 const white = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.1, clearcoat: 1, clearcoatRoughness: 0.05 });
-const iris = new THREE.MeshPhysicalMaterial({ color: 0x241b5c, roughness: 0.15, clearcoat: 1 });
-const pupilM = new THREE.MeshPhysicalMaterial({ color: 0x07060f, roughness: 0.1, clearcoat: 1 });
+const iris = new THREE.MeshPhysicalMaterial({ color: 0x2f73ff, roughness: 0.2, clearcoat: 1, emissive: 0x0b2a7a, emissiveIntensity: 0.35 });
+const pupilM = new THREE.MeshPhysicalMaterial({ color: 0x0c1f5c, roughness: 0.12, clearcoat: 1 });
 const shine = new THREE.MeshBasicMaterial({ color: 0xffffff });
 const eyes = [-1, 1].map((sx) => {
   const dir = new THREE.Vector3(0.44 * sx, -0.1, 0.9).normalize();
   const socket = new THREE.Group();
   socket.position.copy(dir.clone().multiplyScalar(0.8));
   socket.lookAt(dir.clone().multiplyScalar(4));
-  const lidMat = new THREE.MeshPhysicalMaterial({ color: headColorAt(socket.position.y * 0.82), ...skinProps });
+  const lidMat = soften(new THREE.MeshPhysicalMaterial({ color: headColorAt(socket.position.y * 0.82), ...skinProps }));
 
   const ball = new THREE.Mesh(new THREE.SphereGeometry(EYE_R, 64, 48), white);
   const look = new THREE.Group(); // iris + pupil rotate to look
@@ -230,8 +251,8 @@ const decal = (color, opacity, r, d) => {
   body.add(m);
   return m;
 };
-decal(0xa80a68, 0.7, 0.026, new THREE.Vector3(0.55, 0.32, 0.77));
-decal(0xa80a68, 0.7, 0.02, new THREE.Vector3(0.62, 0.26, 0.72));
+decal(0xb0186e, 0.55, 0.026, new THREE.Vector3(0.55, 0.32, 0.77));
+decal(0xb0186e, 0.55, 0.02, new THREE.Vector3(0.62, 0.26, 0.72));
 
 // Mouth: a soft tube for the smile + a dark opening that grows for "oh" and "grr".
 const mouth = new THREE.Group();
@@ -239,10 +260,10 @@ const mouthDir = new THREE.Vector3(0, -0.46, 0.89).normalize();
 mouth.position.copy(mouthDir.clone().multiplyScalar(0.885));
 mouth.lookAt(mouthDir.clone().multiplyScalar(4));
 body.add(mouth);
-const lipMat = new THREE.MeshPhysicalMaterial({ color: 0x3a0c28, roughness: 0.3, clearcoat: 0.6 });
+const lipMat = new THREE.MeshPhysicalMaterial({ color: 0xa3135f, roughness: 0.35, clearcoat: 0.6 });
 const lip = new THREE.Mesh(new THREE.BufferGeometry(), lipMat);
-const cavity = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 24), new THREE.MeshPhysicalMaterial({ color: 0x2a0619, roughness: 0.6 }));
-const tongue = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), new THREE.MeshPhysicalMaterial({ color: 0xff6f9f, roughness: 0.5 }));
+const cavity = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 24), new THREE.MeshPhysicalMaterial({ color: 0x8c1250, roughness: 0.55, emissive: 0x5a0830, emissiveIntensity: 0.4 }));
+const tongue = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), new THREE.MeshPhysicalMaterial({ color: 0xff8fb8, roughness: 0.5 }));
 mouth.add(lip, cavity, tongue);
 let lastMouth = '';
 function buildMouth(smile, w) {
@@ -360,7 +381,7 @@ function buildArm(ai, prm, sx, sy, lag, sway) {
 
 /* ---------------------------------------------------------------- floor */
 const FLOOR_Y = -2.05;
-const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.ShadowMaterial({ opacity: 0.13 }));
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.ShadowMaterial({ opacity: 0.1, color: 0x3a1050 }));
 floor.rotation.x = -Math.PI / 2;
 floor.position.y = FLOOR_Y;
 floor.receiveShadow = true;
@@ -551,6 +572,12 @@ function frame() {
     r.material.opacity = 0.9 * (1 - q);
   });
 
+  bubbles.forEach((b) => {
+    const d = b.userData, y = ((T * d.sp + d.ph) % 1) * 5.5 - 2.2;
+    b.position.set(d.x + Math.sin(T * 0.7 + d.ph * 5) * 0.15, y, d.z);
+    b.material.opacity = 0.5 * Math.sin(Math.PI * ((y + 2.2) / 5.5));
+  });
+
   controls.update();
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
@@ -566,7 +593,31 @@ function resize() {
 }
 new ResizeObserver(resize).observe(stage);
 resize();
-if (/render/.test(location.hash)) floor.visible = false;
+// Atmosphere: a lavender glow pool under Ink and a few slow bubbles.
+const softDot = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d'), grd = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  grd.addColorStop(0, 'rgba(255,255,255,1)'); grd.addColorStop(0.5, 'rgba(255,255,255,0.35)'); grd.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = grd; g.fillRect(0, 0, 128, 128);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+})();
+const pool = new THREE.Mesh(new THREE.PlaneGeometry(7, 7), new THREE.MeshBasicMaterial({ map: softDot, color: 0xc7b0ff, transparent: true, opacity: 0.55, depthWrite: false }));
+pool.rotation.x = -Math.PI / 2;
+const isDark = () => document.documentElement.dataset.theme === 'dark' || (document.documentElement.dataset.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+const tonePool = () => { pool.material.color.set(isDark() ? 0x8a52ff : 0xc7b0ff); pool.material.opacity = isDark() ? 0.22 : 0.55; };
+tonePool();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', tonePool);
+pool.position.y = FLOOR_Y + 0.005;
+scene.add(pool);
+const bubbles = Array.from({ length: 22 }, (_, i) => {
+  const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: softDot, color: i % 3 ? 0xe9dfff : 0xffc2e3, transparent: true, opacity: 0.5, depthWrite: false }));
+  const r = 0.05 + ((i * 37) % 10) / 90;
+  m.scale.setScalar(r);
+  m.userData = { x: Math.sin(i * 12.9) * 3.4, z: Math.cos(i * 7.3) * 2.2 - 0.8, sp: 0.18 + ((i * 13) % 7) / 30, ph: i * 0.61 };
+  scene.add(m);
+  return m;
+});
+if (/render/.test(location.hash)) { floor.visible = false; pool.visible = false; bubbles.forEach((b) => (b.visible = false)); }
 if (!calm && !dbg && !/render/.test(location.hash)) { playingAll = true; playBtn.textContent = 'Pause'; playBtn.setAttribute('aria-pressed', 'true'); start(SEQ[0]); }
 requestAnimationFrame(frame);
 </script>

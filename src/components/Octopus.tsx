@@ -120,16 +120,16 @@ export function Octopus({ size = 40, animate = true, className, title, mono = fa
         <g>
           <ellipse cx="39" cy="45" rx="7.4" ry="8" fill={mono ? 'var(--c-bg, #fff)' : '#fff'} />
           <ellipse cx="61" cy="45" rx="7.4" ry="8" fill={mono ? 'var(--c-bg, #fff)' : '#fff'} />
-          <circle cx="39.6" cy="46.4" r="5.4" fill="#241b5c" />
-          <circle cx="60.4" cy="46.4" r="5.4" fill="#241b5c" />
-          <circle cx="39.8" cy="46.8" r="2.9" fill="#07060f" />
-          <circle cx="60.6" cy="46.8" r="2.9" fill="#07060f" />
+          <circle cx="39.6" cy="46.4" r="5.4" fill="#2f73ff" />
+          <circle cx="60.4" cy="46.4" r="5.4" fill="#2f73ff" />
+          <circle cx="39.8" cy="46.8" r="2.9" fill="#0c1f5c" />
+          <circle cx="60.6" cy="46.8" r="2.9" fill="#0c1f5c" />
           <circle cx="37.6" cy="43.8" r="1.9" fill="#fff" />
           <circle cx="58.4" cy="43.8" r="1.9" fill="#fff" />
           <circle cx="41.6" cy="48.6" r="0.9" fill="#fff" />
           <circle cx="62.4" cy="48.6" r="0.9" fill="#fff" />
         </g>
-        <path d="M46.5 55.5Q50 58.4 53.5 55.5" fill="none" stroke="#3a0c28" strokeWidth="1.6" strokeLinecap="round" />
+        <path d="M46.5 55.5Q50 58.4 53.5 55.5" fill="none" stroke="#a3135f" strokeWidth="1.6" strokeLinecap="round" />
       </g>
     </svg>
   )
