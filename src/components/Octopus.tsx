@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { useId } from 'react'
+import { useEffect, useId, useRef } from 'react'
 import { useCalm } from '../design/prefs'
 
 /** Smooth closed path through points around (cx, cy) — Catmull-Rom → cubic Bézier. */
@@ -21,13 +21,7 @@ export function blobPath(cx: number, cy: number, rx: number, ry: number, wobble:
   return d + 'Z'
 }
 
-const headFrames = [
-  [1, 1.04, 0.98, 1.02, 1, 0.97, 1.03, 0.99],
-  [1.03, 0.98, 1.03, 0.97, 1.02, 1.02, 0.97, 1.03],
-  [0.98, 1.02, 1, 1.04, 0.97, 1, 1.02, 0.97],
-]
-
-// Each tentacle: root x, curl direction; frames vary the control points.
+// Each tentacle: root x and curl direction.
 const tentacles = [
   { x: 30, dir: -1 }, { x: 40, dir: -0.6 }, { x: 50, dir: 0.2 }, { x: 60, dir: 0.6 }, { x: 70, dir: 1 },
 ]
@@ -37,6 +31,8 @@ function tentaclePath(x: number, dir: number, phase: number) {
   const y0 = 56
   return `M${x} ${y0}C${(x + dir * 4 + s * 4).toFixed(2)} ${(y0 + 14).toFixed(2)} ${(x + dir * 14 - c * 5).toFixed(2)} ${(y0 + 22 + s * 3).toFixed(2)} ${(x + dir * 18 + s * 3).toFixed(2)} ${(y0 + 34 + c * 2).toFixed(2)}`
 }
+const headAt = (t: number) => blobPath(50, 36, 27, 27, Array.from({ length: 8 }, (_, i) => 1 + 0.028 * Math.sin(t * 0.9 + i * 1.7) + 0.014 * Math.sin(t * 1.7 + i * 2.9)), 0.18)
+const tentAt = (t: number, i: number) => tentaclePath(tentacles[i].x, tentacles[i].dir, t * (1.25 + i * 0.09) + i * 1.3)
 
 type Props = { size?: number; animate?: boolean; className?: string; title?: string; mono?: boolean }
 
@@ -46,8 +42,23 @@ export function Octopus({ size = 40, animate = true, className, title, mono = fa
   const live = animate && !calm
   const id = useId().replace(/:/g, '')
   const fill = mono ? 'currentColor' : `url(#g${id})`
-  const heads = headFrames.map((w) => blobPath(50, 36, 27, 27, w, 0.18))
-  const loop = { duration: 7, repeat: Infinity, ease: 'easeInOut' as const }
+  const head = useRef<SVGPathElement>(null)
+  const arms = useRef<(SVGPathElement | null)[]>([])
+
+  // Continuous, gentle morph. Plain rAF (no keyframes) so it never snaps.
+  useEffect(() => {
+    if (!live) return
+    let raf = 0
+    const t0 = performance.now() - Math.random() * 4000
+    const tick = (now: number) => {
+      const t = (now - t0) / 1000
+      head.current?.setAttribute('d', headAt(t))
+      arms.current.forEach((el, i) => el?.setAttribute('d', tentAt(t, i)))
+      raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [live])
 
   return (
     <svg
@@ -55,6 +66,7 @@ export function Octopus({ size = 40, animate = true, className, title, mono = fa
       height={size}
       viewBox="0 0 100 100"
       className={className}
+      style={{ flexShrink: 0 }}
       role={title ? 'img' : undefined}
       aria-label={title}
       aria-hidden={title ? undefined : true}
@@ -68,20 +80,11 @@ export function Octopus({ size = 40, animate = true, className, title, mono = fa
         </defs>
       )}
       <g stroke={fill} strokeWidth={8.5} strokeLinecap="round" fill="none">
-        {tentacles.map((t, i) => {
-          const frames = [0, 2.1, 4.2, 0].map((p) => tentaclePath(t.x, t.dir, p + i * 1.3))
-          return live ? (
-            <motion.path key={i} d={frames[0]} animate={{ d: frames }} transition={{ ...loop, duration: 4.6 + i * 0.35 }} />
-          ) : (
-            <path key={i} d={frames[0]} />
-          )
-        })}
+        {tentacles.map((_, i) => (
+          <path key={i} ref={(el) => (arms.current[i] = el)} d={tentAt(0, i)} />
+        ))}
       </g>
-      {live ? (
-        <motion.path d={heads[0]} fill={fill} animate={{ d: [...heads, heads[0]] }} transition={loop} />
-      ) : (
-        <path d={heads[0]} fill={fill} />
-      )}
+      <path ref={head} d={headAt(0)} fill={fill} />
       <g fill={mono ? 'var(--c-bg)' : '#fff'}>
         <ellipse cx="40" cy="38" rx="5.2" ry="6.2" />
         <ellipse cx="60" cy="38" rx="5.2" ry="6.2" />

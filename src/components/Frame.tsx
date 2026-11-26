@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { Segmented, cx, useWidth } from './ui'
 import type { Direction } from '../design/tokens'
 
-export type FrameWidth = 'fit' | 360 | 768 | 1024 | 1440
+export type FrameWidth = 'fit' | number
 
 /**
  * A preview "device". Content is a real CSS container at the chosen width,

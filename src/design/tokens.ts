@@ -56,7 +56,7 @@ export const directions = {
   ink: {
     label: 'Ink',
     radius: { sm: '10px', md: '16px', lg: '24px', xl: '32px' },
-    blob: '42% 58% 52% 48% / 55% 45% 55% 45%',
+    blob: '20px 26px 22px 18px / 22px 18px 26px 20px',
     fontDisplay: '"Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif',
     fontBody: '"Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif',
     space: space.comfortable,
