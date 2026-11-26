@@ -8,6 +8,49 @@ Each step below was drafted, then critiqued from the seat of a product marketing
 manager prepping for Black Hat, then revised. The critiques are kept so the
 reasoning is visible.
 
+## Revision 5 · one object that morphs (current)
+
+**Feedback (with a reference clip):** it read as random light/dark switching; the
+step indicator competed with the bottom caption, which didn't line up with the UI;
+UI zooming out of the indicator didn't look good. "Zoom" meant *a closer view of
+the widgets*. Wanted: the reference's smooth morphing and snapping, no slow
+fade-ins or screen wipes.
+
+**What the reference does:** one black object, centered on a soft light canvas,
+springs from Generate button → spinner → toggle → slider → search → chart card →
+toast → back to the button. The shape snaps with a small overshoot, contents swap
+almost instantly, a cursor drives every change, and a little motion blur sells the
+fast collapses.
+
+**Rebuilt to that language (`src/reel/morph.tsx`)**
+- **One object, one canvas.** Black object (contents in the dark theme), light
+  canvas, always. Magenta = your actions (buttons, progress, the toggle when on),
+  lavender = Ink (confidence, "Ink suggests", evidence). No mode switching.
+- **Spring-snapped shape:** every state change animates width, height and corner
+  radius with a damped spring (~0.55 s, ~10% overshoot). Fill color crossfades in
+  0.14 s (the toggle turning magenta, the "Revoke" pill).
+- **Instant content swap:** old contents blur and shrink away in 0.12 s; new
+  contents land in 0.2 s; small parts (chips, the "+107 laptops" tag, Lagos ping,
+  buttons) *snap* in with overshoot.
+- **Cursor-driven:** each change comes from a click with a press squish: Scan,
+  Disable, the toggle, Revoke, the phone card, Approve.
+- **No stepper, no bottom title.** One small caption sits just under the object,
+  centered on it, and moves with it ("Pre-empt · gaps found and fixed").
+- **Close-up:** the object is drawn at 1.12× so widgets read large.
+
+**Sequence (35 s loop):** Ink → *Scan for gaps* → scanning spinner → coverage
+78→95% (+107 laptops) → Ink suggestion → *Disable* → toggle "let Ink triage
+overnight" → 43 alerts → 2 need you → Ink's read (97%) → sign-in map →
+*Revoke all sessions* → spinner → check → "Sessions revoked · Undo" → ⌘K question →
+plain answer → phone: notification, list, tap, approve → *inkwell* pill → Ink →
+gone, and the loop restarts.
+
+**PMM critique:** this is the format that gets filmed off the booth screen. One
+thing to look at, always moving, every move caused by a click, so it reads as
+"this is how the product feels" rather than "here are our screens". The Pre-empt →
+Detect → Respond story now lives in the caption prefix, where it supports the
+picture instead of competing with it. Runs at ~60 fps in iPhone emulation.
+
 ## Revision 4 · zoom and morph instead of sliding
 
 **Feedback:** better, but coming in from the side every time is repetitive. Make it
