@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Icon } from '../components/Icon'
 import {
-  Blobs, Cursor, DARK, Glyph, LIGHT, Octo, Tx, bloomBlobs, camAt, camT, cl, eBack, eIO, eOut, inkEdge, kf, lerp, pr, type Cam, type Pal,
+  Blobs, Cursor, DARK, Glyph, LIGHT, Octo, Tx, bloomBlobs, camAt, camT, cl, eBack, eIn, eIO, eOut, inkEdge, kf, lerp, pr, type Cam, type Pal,
 } from './kit'
 import { BRIEF, FloodRow, KPI1, Overview, Phone, PhoneDetail, WIN, Window, flood, survivorY, survivors } from './parts'
 
@@ -30,7 +30,8 @@ const typed = (s: string, p: number) => s.slice(0, Math.round(s.length * cl(p)))
 
 /* --------------------------------------------------------------- 3D Ink */
 // Pre-rendered from the 3D model (experiments/octopus) as 448px frames, 8 per row.
-const SHEETS = { spin: { n: 32, fps: 24 }, puff: { n: 27, fps: 24 }, fierce: { n: 39, fps: 24 }, idle: { n: 24, fps: 12 } } as const
+// 'finale' is one continuous move (spin → fierce → relax → jet) so the ending has no seams.
+const SHEETS = { spin: { n: 32, fps: 24 }, puff: { n: 27, fps: 24 }, finale: { n: 89, fps: 24 } } as const
 type Seq = keyof typeof SHEETS
 export const SHEET_URLS = (Object.keys(SHEETS) as Seq[]).map((k) => `reel/ink-${k}.webp`)
 const FR = 448
@@ -467,17 +468,26 @@ function Morning({ m }: { m: number }) {
       />
       <Cap t={m} a={0.7} b={2.1} x={ptS(cam, WIN.x, 0)[0]} y={1012} size={44} inline title="Morning" line="07:40 · everything handled." P={Lt} />
       <Cap t={m} a={2.6} b={7.7} x={150} y={470} title="Ask Ink" line="Your night, in plain words." P={Lt} />
-      {/* End card: large 3D Ink pops out of the collapsing chat, strikes the fierce pose, relaxes. */}
-      {m > 8.2 && m < 11.4 && (() => {
-        const pop = eBack(pr(m, 8.2, 8.55))
-        const out = eIO(pr(m, 10.95, 11.35))
-        const fierce = m < 8.25 + 39 / 24
-        return fierce
-          ? <Ink3D seq="fierce" t={m - 8.25} x={960} y={420} size={680 * pop} />
-          : <Ink3D seq="idle" t={m - 8.25 - 39 / 24} loop x={960} y={420} size={680 * (1 - out)} o={1 - out} />
+      {/* End card: large 3D Ink pops out of the collapsing chat and plays the finale in one take:
+          spin → fierce → relax → jellyfish jet. On the jet squeeze it launches up and out of frame
+          while a black ink plume blooms from the launch point and floods the screen. */}
+      {m > 11.5 && (() => {
+        const p = pr(m, 11.55, 12.5)
+        return (
+          <g>
+            <g filter="url(#goo)"><Blobs blobs={bloomBlobs(960, 600, p, 2300, 11, 1.06)} fill={Lt.sec} /></g>
+            <g filter="url(#goo)"><Blobs blobs={bloomBlobs(960, 600, p, 2300, 11)} fill="#050505" /></g>
+            {p >= 1 && <rect width={1920} height={1080} fill="#050505" />}
+          </g>
+        )
       })()}
-      {m > 9.0 && m < 11.3 && (
-        <g opacity={Math.min(pr(m, 9.0, 9.25), 1 - pr(m, 10.9, 11.2))} transform={`translate(0 ${(1 - eOut(pr(m, 9.0, 9.35))) * 14})`}>
+      {m > 8.2 && m < 12.3 && (() => {
+        const pop = eBack(pr(m, 8.2, 8.55))
+        const lift = 1150 * eIn(pr(m, 11.5, 12.15))
+        return <Ink3D seq="finale" t={m - 8.25} x={960} y={420 - lift} size={680 * pop} />
+      })()}
+      {m > 9.0 && m < 11.4 && (
+        <g opacity={Math.min(pr(m, 9.0, 9.25), 1 - pr(m, 11.05, 11.35))} transform={`translate(0 ${(1 - eOut(pr(m, 9.0, 9.35))) * 14})`}>
           <Tx x={960} y={800} size={112} w={720} anchor="middle" fill={Lt.fg} ls={-3}>inkwell</Tx>
           <g opacity={pr(m, 9.4, 9.7)}><Tx x={960} y={860} size={34} anchor="middle" fill={Lt.fg2}>Black Hat USA · Booth 2417</Tx></g>
         </g>
@@ -505,7 +515,7 @@ function InkTurn({ p, at, ink, rim, children }: { p: number; at: readonly [numbe
   )
 }
 
-export const DURATION = M0 + 11.7
+export const DURATION = M0 + 13.0
 export const CHAPTERS = [
   { id: 'preempt', label: 'Pre-empt', start: 0, desc: 'Day. Ink scans for gaps; the desktop assembles; the coverage widget lifts out, Ink fixes it, and it flies back.' },
   { id: 'detect', label: 'Detect', start: N0, desc: 'Nightfall at 03:12. Alerts flood the desktop; Ink closes 41 of 43; an alert lifts out into Ink’s explanation and the sign-in map.' },
@@ -528,7 +538,9 @@ export function StoryStage({ t, calm }: { t: number; calm: boolean }) {
   const nightAt = ptS(camDay(N0), BRIEF.x + 62, BRIEF.y + 66)
   const dawnAt = [BTN_SLOT.x + BTN_SLOT.w / 2, BTN_SLOT.y + BTN_SLOT.h / 2] as const
   let body: ReactNode
-  if (t < N0) body = <Day t={t} />
+  if (t < 0.7 && !calm) {
+    body = (<g><rect width={1920} height={1080} fill="#050505" /><InkTurn p={pr(t, 0, 0.7)} at={[960, 470]} ink="#fbfbfa" rim={Lt.sec}><Day t={t} /></InkTurn></g>)
+  } else if (t < N0) body = <Day t={t} />
   else if (t < N0 + 1.4) {
     const p = pr(t, N0, N0 + 1.4)
     body = calm ? <Night n={t - N0} /> : (<g><Day t={t} /><InkTurn p={p} at={nightAt} ink="#050505" rim={Lt.sec}><Night n={t - N0} /></InkTurn></g>)

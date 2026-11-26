@@ -20,6 +20,14 @@ medium or large sizes depending on the moment.
 | **Medium** | 3D | Rides the triage sweep with a jellyfish jet pulse. |
 | **Small** | 2D, redrawn to match the chibi | Every UI appearance: sidebar logo, briefing card, chat avatar, Ink's read, phone notification, activity feed. |
 
+**Ending (updated):** the end card is one continuous 3D take, rendered as a single
+89-frame sheet (`ink-finale.webp`) from the model's `finale` move: spin → crouch →
+fierce burst and hold → relax → jellyfish jet, with the face easing focused → fierce
+→ focused. Every segment starts on the previous segment's last keyframe, so there
+are no seams. On the jet squeeze Ink launches up and out of frame, a black ink plume
+blooms from the launch point and floods the screen, and the reel ends on black. The
+opening now blooms the light canvas out of that black, so the loop is seamless.
+
 The 3D frames are rendered from `experiments/octopus` through its `window.__ink`
 hook into transparent 448px frames, packed 8 per row as WebP sheets in
 `public/reel/` (spin, puff and fierce at 24 fps, idle at 12 fps). The reel crops one

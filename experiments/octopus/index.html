@@ -423,7 +423,7 @@ const ARM = {
 const mixArm = (A, B, k) => ({ L: lerp(A.L, B.L, k), th0: lerp(A.th0, B.th0, k), a1: lerp(A.a1, B.a1, k), a2: lerp(A.a2, B.a2, k) });
 
 const SPEED = 1.55; // everything runs this much faster than the authored timing
-const DUR = { idle: 0.9, spin: 2.0 / SPEED, puff: 3.6 / SPEED, fierce: 4.0 / SPEED };
+const DUR = { idle: 0.9, spin: 2.0 / SPEED, puff: 3.6 / SPEED, fierce: 4.0 / SPEED, finale: 3.7 };
 const SAY = { spin: 'Always watching.', puff: 'Calm under pressure.', fierce: 'Fierce when it counts.' };
 const ACT_FACE = { spin: 'focused', puff: 'focused', fierce: 'fierce' };
 
@@ -469,6 +469,24 @@ function pose(name, u) {
   }
   return p;
 }
+
+/**
+ * Finale (used for the reel's ending): one continuous move with matched keyframes.
+ * spin 0–0.9s → fierce crouch/burst/hold 0.9–2.3s → relax 2.3–2.8s → jellyfish jet 2.8–3.7s.
+ * Each segment starts exactly where the previous one ends, so there is no seam.
+ */
+const FINALE = 3.7;
+function finalePose(u) {
+  let p;
+  if (u < 0.9) p = pose('spin', (u / 0.9) * 2.0);
+  else if (u < 2.3) p = pose('fierce', ((u - 0.9) / 1.4) * 2.8);
+  else if (u < 2.8) p = pose('fierce', 3.2 + ((u - 2.3) / 0.5) * 0.8);
+  else p = pose('puff', ((u - 2.8) / 0.9) * 1.6);
+  p.rise = 0; // the reel moves Ink up the screen itself
+  return p;
+}
+const smooth = (a, b, x) => { const t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const finaleFace = (u) => smooth(0.8, 1.1, u) * (1 - smooth(2.3, 2.7, u)); // 0 focused → 1 fierce → 0
 
 /* -------------------------------------------------------------- control */
 const SEQ = ['spin', 'idle', 'puff', 'idle', 'fierce', 'idle'];
@@ -520,7 +538,7 @@ function frame() {
   const u = ov ? ov.u : dbg ? Number(dbg[2]) : T - current.t0;
   if (dbg) faceTarget = dbg[3] ?? ACT_FACE[name] ?? 'focused';
   if (ov) faceTarget = ov.face ?? ACT_FACE[name] ?? 'focused';
-  const p = pose(name, Math.min(u, DUR[name]) * (name === 'idle' ? 1 : SPEED));
+  const p = name === 'finale' ? finalePose(Math.min(u, FINALE)) : pose(name, Math.min(u, DUR[name]) * (name === 'idle' ? 1 : SPEED));
   if (name !== 'idle' && SAY[name] && u > DUR[name] - 0.45) sayEl.classList.remove('on');
   const amp = calm ? 0.3 : 1;
   const spinVel = (p.spin - lastSpin) / Math.max(dt, 1e-3);
@@ -530,6 +548,10 @@ function frame() {
   const F = FACES[faceTarget];
   const k = dbg || ov ? 1 : 1 - Math.exp(-dt * 18);
   for (const key in F) face[key] += (F[key] - face[key]) * k;
+  if (name === 'finale') {
+    const w = finaleFace(u);
+    for (const key in FACES.focused) face[key] = lerp(FACES.focused[key], FACES.fierce[key], w);
+  }
   const bl = calm || dbg || ov || faceTarget === 'fierce' ? 0 : Math.max(0, 1 - Math.abs(((T + 0.7) % 3.6) - 0.09) / 0.09);
   eyes.forEach((e) => {
     e.upper.rotation.x = lerp(face.upper, 1.5, bl);
