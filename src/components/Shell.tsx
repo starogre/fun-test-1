@@ -36,6 +36,8 @@ type ShellProps = {
   mobileBar?: ReactNode
   /** Indicator treatment for the Navigation lab. */
   indicator?: 'blob' | 'ink' | 'bar'
+  /** Extra controls next to the avatar (theme toggle etc.). */
+  tools?: ReactNode
 }
 
 /**
@@ -44,7 +46,7 @@ type ShellProps = {
  *   600–1023 icon rail with short labels
  *   ≥ 1024   full sidebar with nested sections
  */
-export function Shell({ layout = 'sidebar', mobileNav = 'tabs', nav = primaryNav, active, activeChild, onNavigate, children, mobileBar, indicator = 'blob' }: ShellProps) {
+export function Shell({ layout = 'sidebar', mobileNav = 'tabs', nav = primaryNav, active, activeChild, onNavigate, children, mobileBar, indicator = 'blob', tools }: ShellProps) {
   const uid = useId()
   const [drawer, setDrawer] = useState(false)
   const palette = usePalette()
@@ -80,7 +82,8 @@ export function Shell({ layout = 'sidebar', mobileNav = 'tabs', nav = primaryNav
             {nav.map((it) => (
               <SideItem key={it.id} item={it} active={active === it.id} activeChild={activeChild} onGo={go} indicator={indicator} />
             ))}
-            <div className="mt-auto flex items-center justify-center gap-3 pt-4 @desk:justify-start @desk:px-2">
+            {tools && <div className="mt-auto flex flex-col items-center gap-1 @desk:flex-row">{tools}</div>}
+            <div className={cx('flex items-center justify-center gap-3 pt-4 @desk:justify-start @desk:px-2', !tools && 'mt-auto')}>
               <Avatar user={me} size={32} />
               <div className="hidden min-w-0 leading-tight @desk:block">
                 <div className="truncate text-step-n1 font-[600]">{me.name}</div>
@@ -111,6 +114,7 @@ export function Shell({ layout = 'sidebar', mobileNav = 'tabs', nav = primaryNav
               </nav>
               <div className="ml-auto flex items-center gap-1">
                 <IconButton icon="search" label="Search or ask Ink" onClick={palette.open} />
+                {tools}
                 <Avatar user={me} size={32} />
               </div>
             </header>
@@ -122,6 +126,7 @@ export function Shell({ layout = 'sidebar', mobileNav = 'tabs', nav = primaryNav
               <Logo size={28} />
               <div className="ml-auto flex items-center">
                 <IconButton icon="search" label="Search or ask Ink" onClick={palette.open} />
+                {tools}
                 <span className="px-1.5"><Avatar user={me} size={30} /></span>
               </div>
             </header>

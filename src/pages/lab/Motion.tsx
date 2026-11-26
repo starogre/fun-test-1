@@ -230,7 +230,7 @@ function Lists() {
 }
 
 /* ------------------------------------------------------ shared element */
-function Shared() {
+export function ProjectCards() {
   const [open, setOpen] = useState<string | null>(null)
   const p = projects.find((x) => x.id === open)
   useEffect(() => {
@@ -363,7 +363,7 @@ export function MotionPage() {
         { id: 'states', label: 'Hover & press', render: () => <><div className="grid gap-5 lg:grid-cols-2"><StateSet feel="squish" /><StateSet feel="crisp" /></div><Note use="Squish for the default Ink feel; Crisp for Sonar and dense tools." cost="Squish overshoot can look sloppy at high repetition (bulk actions)." /></> },
         { id: 'loading', label: 'Loading', render: () => <><Loading /><Note use="Skeletons when the shape is known; Ink thinking when the wait is AI work." cost="Skeletons that don't match the final layout cause a jump." /></> },
         { id: 'lists', label: 'Enter & exit', render: () => <><Lists /><Note use="Queues where items arrive and leave while you watch." cost="Height animations reflow neighbors; keep lists short or virtualize." /></> },
-        { id: 'shared', label: 'Card → detail', render: () => <><Shared /><Note use="Opening an object you just tapped; keeps place and identity." cost="Layout animations are expensive with many cards; avoid in tables." /></> },
+        { id: 'shared', label: 'Card → detail', render: () => <><ProjectCards /><Note use="Opening an object you just tapped; keeps place and identity." cost="Layout animations are expensive with many cards; avoid in tables." /></> },
         { id: 'optimistic', label: 'Optimistic', render: () => <><Optimistic /><Note use="Reversible actions with high success rates: approve, assign, snooze." cost="Rollback must be loud and clear, or people trust a lie." /></> },
       ]}
     />
