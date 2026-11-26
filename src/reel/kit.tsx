@@ -16,14 +16,14 @@ export type Pal = {
 export const DARK: Pal = {
   stage: '#070707', bg: '#0b0b0b', surface: '#151515', raised: '#1d1d1d', sunken: '#1f1f1f', line: '#262626', lineS: '#3a3a3a',
   fg: '#f2f2f1', fg2: '#b8b8b6', fg3: '#8f8f8d', inv: '#f2f2f1', onInv: '#111111',
-  pri: '#ff4db0', onPri: '#16000c', sec: '#c7b8ff', secSoft: '#1f1a33',
+  pri: '#d9418f', onPri: '#16000c', sec: '#c7b8ff', secSoft: '#1f1a33',
 }
 export const LIGHT: Pal = {
   stage: '#e9e9e7', bg: '#f4f4f3', surface: '#ffffff', raised: '#ffffff', sunken: '#ebebea', line: '#e1e1df', lineS: '#c4c4c1',
   fg: '#111111', fg2: '#4a4a48', fg3: '#666664', inv: '#141414', onInv: '#f6f6f5',
-  pri: '#c2127a', onPri: '#ffffff', sec: '#6b4fd8', secSoft: '#f0ecfd',
+  pri: '#9b0f5f', onPri: '#ffffff', sec: '#6b4fd8', secSoft: '#f0ecfd',
 }
-export const MAG = '#ff3aa8'
+export const MAG = '#d9418f'
 export const LAV = '#c7b8ff'
 
 /* ----------------------------------------------------------------- timing */

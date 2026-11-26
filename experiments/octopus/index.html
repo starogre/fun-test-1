@@ -7,13 +7,13 @@
   /* One stage, the octopus is the hero; two rows of controls float at the bottom. */
   :root {
     --bg: #efefed; --fg: #121212; --fg2: #5a5a55; --chip: #ffffff; --line: #d9d9d5;
-    --pri: #c2127a; --on-pri: #ffffff; --sec: #6b4fd8; --glow: #fbf6ff;
+    --pri: #9b0f5f; --on-pri: #ffffff; --sec: #6b4fd8; --glow: #fbf6ff;
     --font: "Bricolage Grotesque", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   }
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) { --bg: #0b0b0b; --fg: #f2f2f1; --fg2: #a7a7a3; --chip: #191919; --line: #2c2c2c; --pri: #ff4db0; --on-pri: #16000c; --sec: #c7b8ff; --glow: #2a1530; color-scheme: dark; }
+    :root:not([data-theme="light"]) { --bg: #0b0b0b; --fg: #f2f2f1; --fg2: #a7a7a3; --chip: #191919; --line: #2c2c2c; --pri: #d9418f; --on-pri: #16000c; --sec: #c7b8ff; --glow: #2a1530; color-scheme: dark; }
   }
-  :root[data-theme="dark"] { --bg: #0b0b0b; --fg: #f2f2f1; --fg2: #a7a7a3; --chip: #191919; --line: #2c2c2c; --pri: #ff4db0; --on-pri: #16000c; --sec: #c7b8ff; --glow: #2a1530; color-scheme: dark; }
+  :root[data-theme="dark"] { --bg: #0b0b0b; --fg: #f2f2f1; --fg2: #a7a7a3; --chip: #191919; --line: #2c2c2c; --pri: #d9418f; --on-pri: #16000c; --sec: #c7b8ff; --glow: #2a1530; color-scheme: dark; }
 
   html, body { height: 100%; }
   body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font); overflow: hidden; -webkit-font-smoothing: antialiased; }
@@ -72,7 +72,8 @@
     </div>
     <div class="row faces" role="radiogroup" aria-label="Expression">
       <span class="label" aria-hidden="true">Face</span>
-      <button data-face="happy" role="radio" aria-checked="true">Happy</button>
+      <button data-face="focused" role="radio" aria-checked="true">Focused</button>
+      <button data-face="happy" role="radio" aria-checked="false">Happy</button>
       <button data-face="curious" role="radio" aria-checked="false">Curious</button>
       <button data-face="sleepy" role="radio" aria-checked="false">Sleepy</button>
       <button data-face="surprised" role="radio" aria-checked="false">Surprised</button>
@@ -133,7 +134,7 @@ key.shadow.blurSamples = 24;
 key.shadow.bias = -0.0004;
 key.shadow.normalBias = 0.02;
 scene.add(key);
-const rim = new THREE.DirectionalLight(0xff6cc4, 1.3);
+const rim = new THREE.DirectionalLight(0xd9418f, 1.3);
 rim.position.set(-4, 3, -4.5);
 scene.add(rim);
 const fill = new THREE.DirectionalLight(0xc7b8ff, 0.9);
@@ -141,21 +142,21 @@ fill.position.set(4, 0.5, 3);
 scene.add(fill);
 
 /* ------------------------------------------------------------ materials */
-const SKIN_LO = new THREE.Color('#d70f86');   // deep magenta: lower body
-const SKIN_HI = new THREE.Color('#ff4fb2');   // lighter pink: crown
+const SKIN_LO = new THREE.Color('#850a52');   // deep magenta: lower body
+const SKIN_HI = new THREE.Color('#c41f7d');   // brighter magenta: crown
 const SKIN_TOP = new THREE.Color('#b99aff');  // a lavender kiss on top
 const UNDER = new THREE.Color('#cdbdff');     // lavender underside
 const SUCK = new THREE.Color('#b7a2ff');
 const headColorAt = (y, out = new THREE.Color()) => {
   out.copy(SKIN_LO).lerp(SKIN_HI, THREE.MathUtils.smoothstep(y, -0.75, 0.6));
-  return out.lerp(SKIN_TOP, 0.35 * THREE.MathUtils.smoothstep(y, 0.6, 1.0));
+  return out.lerp(SKIN_TOP, 0.18 * THREE.MathUtils.smoothstep(y, 0.65, 1.0));
 };
 const skinProps = { roughness: 0.46, clearcoat: 0.55, clearcoatRoughness: 0.38, sheen: 0.5, sheenColor: new THREE.Color('#ffd6ee'), sheenRoughness: 0.7, envMapIntensity: 0.6 };
 /**
  * Soft skin: a lavender fresnel rim and a warm pink "subsurface" lift, added as
  * emissive light so shadows read pink rather than grey.
  */
-function soften(mat, rim = 0xc9b2ff, sss = 0xff3fa2, rimK = 0.5, sssK = 0.08) {
+function soften(mat, rim = 0xc9b2ff, sss = 0xc01a78, rimK = 0.5, sssK = 0.08) {
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.uRim = { value: new THREE.Color(rim).multiplyScalar(rimK) };
     sh.uniforms.uSss = { value: new THREE.Color(sss).multiplyScalar(sssK) };
@@ -195,7 +196,7 @@ head.castShadow = true;
 body.add(head);
 
 /* ------------------------------------------------------------------ face */
-const EYE_R = 0.27;
+const EYE_R = 0.245;
 const white = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.1, clearcoat: 1, clearcoatRoughness: 0.05 });
 const iris = new THREE.MeshPhysicalMaterial({ color: 0x2f73ff, roughness: 0.2, clearcoat: 1, emissive: 0x0b2a7a, emissiveIntensity: 0.35 });
 const pupilM = new THREE.MeshPhysicalMaterial({ color: 0x0c1f5c, roughness: 0.12, clearcoat: 1 });
@@ -251,8 +252,6 @@ const decal = (color, opacity, r, d) => {
   body.add(m);
   return m;
 };
-decal(0xb0186e, 0.55, 0.026, new THREE.Vector3(0.55, 0.32, 0.77));
-decal(0xb0186e, 0.55, 0.02, new THREE.Vector3(0.62, 0.26, 0.72));
 
 // Mouth: a soft tube for the smile + a dark opening that grows for "oh" and "grr".
 const mouth = new THREE.Group();
@@ -387,7 +386,7 @@ floor.position.y = FLOOR_Y;
 floor.receiveShadow = true;
 scene.add(floor);
 const ringMat = (c) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0, depthWrite: false });
-const rings = [ringMat(0xff4db0), ringMat(0xc7b8ff)].map((m) => {
+const rings = [ringMat(0xd9418f), ringMat(0xc7b8ff)].map((m) => {
   const r = new THREE.Mesh(new THREE.TorusGeometry(1, 0.02, 8, 140), m);
   r.rotation.x = Math.PI / 2;
   r.position.y = FLOOR_Y + 0.01;
@@ -405,14 +404,15 @@ const spring = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.exp(-6 * x) * Math.cos
 
 /** Face presets. upper/lower are lid angles (rad; negative upper = open). tilt rolls the upper lids. */
 const FACES = {
+  focused:   { upper: -0.62, lower: 0, tilt: 0.4,  pupil: 0.9,  smile: 0.55, open: 0,    w: 0.1,  headTilt: 0 },
   happy:     { upper: -1.1, lower: 0, tilt: 0,    pupil: 1.0,  smile: 1,    open: 0.05, w: 0.15, headTilt: 0 },
   curious:   { upper: -1.3,  lower: 0, tilt: -0.15, pupil: 1.12, smile: 0.25, open: 0,    w: 0.09, headTilt: 0.2 },
   sleepy:    { upper: -0.25, lower: 0, tilt: -0.12, pupil: 0.95, smile: 0.45, open: 0,    w: 0.12, headTilt: -0.08 },
   surprised: { upper: -1.45, lower: 0,  tilt: 0,    pupil: 0.72, smile: 0,    open: 0.85, w: 0.07, headTilt: 0 },
-  fierce:    { upper: -0.45, lower: 0, tilt: 0.55, pupil: 0.82, smile: -0.5, open: 0.35, w: 0.17, headTilt: 0 },
+  fierce:    { upper: -0.36, lower: 0, tilt: 0.62, pupil: 0.82, smile: -0.5, open: 0.35, w: 0.17, headTilt: 0 },
 };
-const face = { ...FACES.happy };
-let faceTarget = 'happy';
+const face = { ...FACES.focused };
+let faceTarget = 'focused';
 
 /** Arm poses, blended per frame. */
 const ARM = {
@@ -424,8 +424,8 @@ const mixArm = (A, B, k) => ({ L: lerp(A.L, B.L, k), th0: lerp(A.th0, B.th0, k),
 
 const SPEED = 1.55; // everything runs this much faster than the authored timing
 const DUR = { idle: 0.9, spin: 2.0 / SPEED, puff: 3.6 / SPEED, fierce: 4.0 / SPEED };
-const SAY = { spin: 'Friendly by default.', puff: 'Calm under pressure.', fierce: 'Fierce when it counts.' };
-const ACT_FACE = { spin: 'happy', puff: 'sleepy', fierce: 'fierce' };
+const SAY = { spin: 'Always watching.', puff: 'Calm under pressure.', fierce: 'Fierce when it counts.' };
+const ACT_FACE = { spin: 'focused', puff: 'focused', fierce: 'fierce' };
 
 function pose(name, u) {
   const p = { spin: 0, hop: 0, sx: 1, sy: 1, rise: 0, hang: 0, f: 0, flare: 0, lean: 0, ring: -1, crouch: 0 };
@@ -473,7 +473,7 @@ function pose(name, u) {
 /* -------------------------------------------------------------- control */
 const SEQ = ['spin', 'idle', 'puff', 'idle', 'fierce', 'idle'];
 let current = { name: 'idle', t0: 0 };
-let playingAll = false, seqIdx = 0, chosenFace = 'happy';
+let playingAll = false, seqIdx = 0, chosenFace = 'focused';
 const clock = new THREE.Clock();
 const playBtn = document.getElementById('play');
 const faceBtns = document.querySelectorAll('[data-face]');
@@ -518,8 +518,8 @@ function frame() {
   if (!dbg && !ov && T - current.t0 > DUR[current.name]) next();
   const name = ov ? ov.name : dbg ? dbg[1] : current.name;
   const u = ov ? ov.u : dbg ? Number(dbg[2]) : T - current.t0;
-  if (dbg) faceTarget = dbg[3] ?? ACT_FACE[name] ?? 'happy';
-  if (ov) faceTarget = ov.face ?? ACT_FACE[name] ?? 'happy';
+  if (dbg) faceTarget = dbg[3] ?? ACT_FACE[name] ?? 'focused';
+  if (ov) faceTarget = ov.face ?? ACT_FACE[name] ?? 'focused';
   const p = pose(name, Math.min(u, DUR[name]) * (name === 'idle' ? 1 : SPEED));
   if (name !== 'idle' && SAY[name] && u > DUR[name] - 0.45) sayEl.classList.remove('on');
   const amp = calm ? 0.3 : 1;

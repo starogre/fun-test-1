@@ -42,8 +42,8 @@ Color rules that make this work (updated: primary + secondary added after review
   users and in print.
 - **Emphasis is fill weight.** Primary actions, selected chips and the bulk bar
   are inverse (black on light, white on dark). Everything else is outline or tone.
-- **Two brand colors, two jobs.** *Primary* (magenta, `#c2127a` light /
-  `#ff4db0` dark) marks actions **you** take: primary buttons, checked boxes,
+- **Two brand colors, two jobs.** *Primary* (deep magenta, `#9b0f5f` light /
+  `#d9418f` dark) marks actions **you** take: primary buttons, checked boxes,
   switches, the active nav icon, goal progress. *Secondary* (lavender, `#6b4fd8` /
   `#c7b8ff`) marks **Ink speaking**: the briefing, Ink's read, confidence, Ink's
   avatar. Everything else stays grayscale, so color always answers "who acts here?"

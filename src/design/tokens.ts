@@ -25,15 +25,15 @@ export const color = {
     scrim: 'rgb(10 10 10 / 0.36)',
     focus: '#111111',
     // Primary = actions you take (approve, revoke, save). AA with white text.
-    primary: '#c2127a',
+    primary: '#9b0f5f',
     onPrimary: '#ffffff',
-    primarySoft: '#fbe6f2',
+    primarySoft: '#f6e3ee',
     // Secondary = Ink is speaking (AI reads, confidence, suggestions). AA as text on surface.
     secondary: '#6b4fd8',
     onSecondary: '#ffffff',
     secondarySoft: '#f0ecfd',
     // Octopus gradient only.
-    magenta: '#d4168c',
+    magenta: '#b0126e',
     lavender: '#b9a5f2',
   },
   dark: {
@@ -50,13 +50,13 @@ export const color = {
     onInverse: '#111111',
     scrim: 'rgb(0 0 0 / 0.6)',
     focus: '#f2f2f1',
-    primary: '#ff4db0',
+    primary: '#d9418f',
     onPrimary: '#16000c',
-    primarySoft: '#3a1028',
+    primarySoft: '#341024',
     secondary: '#c7b8ff',
     onSecondary: '#120c28',
     secondarySoft: '#1f1a33',
-    magenta: '#ff3aa8',
+    magenta: '#d9418f',
     lavender: '#c7b8ff',
   },
 } as const

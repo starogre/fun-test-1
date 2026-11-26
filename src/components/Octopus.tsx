@@ -93,12 +93,12 @@ export function Octopus({ size = 40, animate = true, className, title, mono = fa
       {!mono && (
         <defs>
           <linearGradient id={`s${id}`} x1="0.2" y1="0" x2="0.6" y2="1">
-            <stop offset="0" stopColor="#ff7cc6" />
-            <stop offset="0.55" stopColor="#f0339f" />
-            <stop offset="1" stopColor="#c40c7c" />
+            <stop offset="0" stopColor="#d2408f" />
+            <stop offset="0.55" stopColor="#ad1470" />
+            <stop offset="1" stopColor="#820a52" />
           </linearGradient>
           <radialGradient id={`g${id}`} cx="0.36" cy="0.26" r="0.5">
-            <stop offset="0" stopColor="#fff" stopOpacity="0.55" />
+            <stop offset="0" stopColor="#fff" stopOpacity="0.35" />
             <stop offset="1" stopColor="#fff" stopOpacity="0" />
           </radialGradient>
         </defs>
@@ -116,20 +116,22 @@ export function Octopus({ size = 40, animate = true, className, title, mono = fa
         {/* Head: round, slightly wider than tall, sitting on the arms. */}
         <ellipse cx="50" cy="39" rx="29" ry="27.5" fill={skin} />
         {!mono && <ellipse cx="50" cy="39" rx="29" ry="27.5" fill={`url(#g${id})`} />}
-        {/* Eyes: big, low, glossy. */}
+        {/* Eyes: low and glossy, with lids angled down toward the middle: focused, a little fierce. */}
         <g>
-          <ellipse cx="39" cy="45" rx="7.4" ry="8" fill={mono ? 'var(--c-bg, #fff)' : '#fff'} />
-          <ellipse cx="61" cy="45" rx="7.4" ry="8" fill={mono ? 'var(--c-bg, #fff)' : '#fff'} />
-          <circle cx="39.6" cy="46.4" r="5.4" fill="#2f73ff" />
-          <circle cx="60.4" cy="46.4" r="5.4" fill="#2f73ff" />
-          <circle cx="39.8" cy="46.8" r="2.9" fill="#0c1f5c" />
-          <circle cx="60.6" cy="46.8" r="2.9" fill="#0c1f5c" />
-          <circle cx="37.6" cy="43.8" r="1.9" fill="#fff" />
-          <circle cx="58.4" cy="43.8" r="1.9" fill="#fff" />
-          <circle cx="41.6" cy="48.6" r="0.9" fill="#fff" />
-          <circle cx="62.4" cy="48.6" r="0.9" fill="#fff" />
+          <ellipse cx="39" cy="45.5" rx="6.8" ry="7.2" fill={mono ? 'var(--c-bg, #fff)' : '#fff'} />
+          <ellipse cx="61" cy="45.5" rx="6.8" ry="7.2" fill={mono ? 'var(--c-bg, #fff)' : '#fff'} />
+          <circle cx="40" cy="47" r="4.7" fill="#2f73ff" />
+          <circle cx="60" cy="47" r="4.7" fill="#2f73ff" />
+          <circle cx="40.2" cy="47.3" r="2.5" fill="#0c1f5c" />
+          <circle cx="59.8" cy="47.3" r="2.5" fill="#0c1f5c" />
+          <circle cx="38.4" cy="45.4" r="1.4" fill="#fff" />
+          <circle cx="58.4" cy="45.4" r="1.4" fill="#fff" />
+          <path d="M30.5 36H47.5V45Q40 41.2 31.2 40.2Z" fill={skin} />
+          <path d="M69.5 36H52.5V45Q60 41.2 68.8 40.2Z" fill={skin} />
+          <path d="M31.4 40.3Q40 41.3 47.2 45" fill="none" stroke={mono ? 'currentColor' : '#6e0846'} strokeWidth="1.1" strokeLinecap="round" opacity="0.6" />
+          <path d="M68.6 40.3Q60 41.3 52.8 45" fill="none" stroke={mono ? 'currentColor' : '#6e0846'} strokeWidth="1.1" strokeLinecap="round" opacity="0.6" />
         </g>
-        <path d="M46.5 55.5Q50 58.4 53.5 55.5" fill="none" stroke="#a3135f" strokeWidth="1.6" strokeLinecap="round" />
+        <path d="M47 55.6Q50 57.6 53 55.6" fill="none" stroke="#f6b3d6" strokeWidth="1.6" strokeLinecap="round" />
       </g>
     </svg>
   )
