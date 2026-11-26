@@ -8,6 +8,36 @@ Each step below was drafted, then critiqued from the seat of a product marketing
 manager prepping for Black Hat, then revised. The critiques are kept so the
 reasoning is visible.
 
+## Revision 3 · no more flashing: one canvas, camera glides, hand-offs
+
+**Feedback:** lots of black fade transitions; the screen felt like it was flashing.
+
+**Diagnosis**
+1. Push cuts faded *both* frames to 50% over the player's black background, so
+   every cut dipped toward black for ~0.2 s, every ~3 s.
+2. Chapters flipped the whole frame light → black ink → dark → white ink → light.
+3. Empty title cards between shots read as blank frames.
+
+**Techniques now used**
+| Technique | Where |
+|---|---|
+| **One continuous canvas.** A single light tone for the whole reel; nothing ever fades the full frame. | Everywhere |
+| **Camera glide** with a slight zoom-out/in ("dip") and horizontal motion blur scaled to speed, over a parallax dot grid. | Every shot change (0.8 s) |
+| **Typographic hand-off.** The intro's "Pre-empt → Detect → Respond" line flies up to become the step indicator; each chapter title grows out of its word in the indicator and shrinks back into it; at the end the three words fly down to become the loop diagram's labels. | Intro, chapter titles, loop |
+| **Guide character.** The octopus leaves the intro, rides above the active step, swims to the next step at each chapter change, then moves to the center of the loop and the end card. | Whole reel |
+| **Brush-stroke accent.** A thin primary + secondary wavy stroke sweeps across during chapter glides. No fills. | Chapter changes |
+| **Mood by component, not by frame.** Detect's "night shift" is shown as dark-theme panels and cards on the light canvas. | Detect |
+| **Seamless loop.** The end card exits upward to the empty canvas, which is the reel's first frame. | Loop point |
+
+Black ink is kept for the one moment it means something: the opening drop and
+splash that becomes Ink.
+
+**PMM critique:** the reel now reads as one continuous move instead of a slideshow;
+the step indicator plus the octopus make it obvious where you are in the story
+without any extra words. Brightness stays constant, which also matters for
+photosensitive viewers on a large booth screen. Still ~60 fps through glides with
+motion blur in iPhone emulation.
+
 ## Revision 2 · tighter, faster, Pre-empt → Detect → Respond
 
 Feedback on v1, and what changed:

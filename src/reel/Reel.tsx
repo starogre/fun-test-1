@@ -5,28 +5,30 @@ import { Octopus } from '../components/Octopus'
 import { cx } from '../components/ui'
 import { useCalm } from '../design/prefs'
 import { spring } from '../design/tokens'
-import { DARK, Defs, H, LAV, LIGHT, MAG, W, eIO, inkEdge, inkFronts } from './kit'
-import { Approve, Ask, Coverage, End, Geo, InkRead, Loop, Mobile, Open, Posture, Steps, Suggest, TitleDetect, TitlePreempt, TitleRespond, Triage } from './shots'
+import { Defs, H, LAV, LIGHT, MAG, Octo, Tx, W, eIO, lerp, pr } from './kit'
+import { Approve, Ask, Canvas, Coverage, End, Geo, InkRead, LOOP, LOOP_LABELS, Loop, Mobile, Open, Posture, STEP_X, STEP_Y, Suggest, TITLES, TITLE_DUR, TitleWord, TitleDetect, TitlePreempt, TitleRespond, Triage } from './shots'
 
 /* ------------------------------------------------------------- timeline */
-type Enter = 'cut' | 'push' | 'inkBlack' | 'inkWhite' | 'fade'
-type Shot = { id: string; C: ComponentType<{ t: number }>; dur: number; enter: Enter; step: number | null; theme: 'light' | 'dark' }
+// Every shot lives on one continuous canvas. Moving to the next shot is a camera
+// glide, never a fade, so the frame never dips in brightness.
+type Enter = 'none' | 'glide' | 'chapter'
+type Shot = { id: string; C: ComponentType<{ t: number }>; dur: number; enter: Enter; step: number | null }
 const SHOT_LIST: Shot[] = [
-  { id: 'open', C: Open, dur: 4.2, enter: 'cut', step: null, theme: 'light' },
-  { id: 't1', C: TitlePreempt, dur: 1.6, enter: 'cut', step: 0, theme: 'light' },
-  { id: 'coverage', C: Coverage, dur: 2.5, enter: 'push', step: 0, theme: 'light' },
-  { id: 'suggest', C: Suggest, dur: 3.0, enter: 'push', step: 0, theme: 'light' },
-  { id: 'posture', C: Posture, dur: 2.4, enter: 'push', step: 0, theme: 'light' },
-  { id: 't2', C: TitleDetect, dur: 2.2, enter: 'inkBlack', step: 1, theme: 'dark' },
-  { id: 'triage', C: Triage, dur: 4.8, enter: 'push', step: 1, theme: 'dark' },
-  { id: 'read', C: InkRead, dur: 3.6, enter: 'push', step: 1, theme: 'dark' },
-  { id: 'geo', C: Geo, dur: 2.4, enter: 'push', step: 1, theme: 'dark' },
-  { id: 't3', C: TitleRespond, dur: 2.2, enter: 'inkWhite', step: 2, theme: 'light' },
-  { id: 'approve', C: Approve, dur: 3.2, enter: 'push', step: 2, theme: 'light' },
-  { id: 'ask', C: Ask, dur: 3.4, enter: 'push', step: 2, theme: 'light' },
-  { id: 'mobile', C: Mobile, dur: 3.8, enter: 'push', step: 2, theme: 'light' },
-  { id: 'loop', C: Loop, dur: 3.6, enter: 'inkBlack', step: null, theme: 'dark' },
-  { id: 'end', C: End, dur: 3.6, enter: 'fade', step: null, theme: 'dark' },
+  { id: 'open', C: Open, dur: 4.2, enter: 'none', step: null },
+  { id: 't1', C: TitlePreempt, dur: TITLE_DUR, enter: 'none', step: 0 },
+  { id: 'coverage', C: Coverage, dur: 2.6, enter: 'glide', step: 0 },
+  { id: 'suggest', C: Suggest, dur: 3.0, enter: 'glide', step: 0 },
+  { id: 'posture', C: Posture, dur: 2.5, enter: 'glide', step: 0 },
+  { id: 't2', C: TitleDetect, dur: TITLE_DUR + 0.4, enter: 'chapter', step: 1 },
+  { id: 'triage', C: Triage, dur: 4.8, enter: 'glide', step: 1 },
+  { id: 'read', C: InkRead, dur: 3.6, enter: 'glide', step: 1 },
+  { id: 'geo', C: Geo, dur: 2.5, enter: 'glide', step: 1 },
+  { id: 't3', C: TitleRespond, dur: TITLE_DUR + 0.4, enter: 'chapter', step: 2 },
+  { id: 'approve', C: Approve, dur: 3.2, enter: 'glide', step: 2 },
+  { id: 'ask', C: Ask, dur: 3.4, enter: 'glide', step: 2 },
+  { id: 'mobile', C: Mobile, dur: 3.8, enter: 'glide', step: 2 },
+  { id: 'loop', C: Loop, dur: 3.8, enter: 'chapter', step: null },
+  { id: 'end', C: End, dur: 3.4, enter: 'glide', step: null },
 ]
 const SHOTS = SHOT_LIST.reduce<(Shot & { start: number })[]>((acc, sh) => {
   const prev = acc[acc.length - 1]
@@ -34,16 +36,17 @@ const SHOTS = SHOT_LIST.reduce<(Shot & { start: number })[]>((acc, sh) => {
   return acc
 }, [])
 export const DURATION = SHOTS[SHOTS.length - 1].start + SHOTS[SHOTS.length - 1].dur
-const ENTER_DUR: Record<Enter, number> = { cut: 0, push: 0.42, inkBlack: 1.25, inkWhite: 1.25, fade: 0.5 }
+const ENTER_DUR: Record<Enter, number> = { none: 0, glide: 0.8, chapter: 1.05 }
+const PAN = W * 1.12
+const startOf = (id: string) => SHOTS.find((x) => x.id === id)!.start
 
 type Chapter = { id: string; label: string; desc: string; start: number }
-const chapterStart = (id: string) => SHOTS.find((x) => x.id === id)!.start
 export const SCENES: Chapter[] = [
   { id: 'intro', label: 'Meet Ink', desc: 'A drop of ink becomes the octopus. Meet Ink. Pre-empt, detect, respond.', start: 0 },
-  { id: 'preempt', label: 'Pre-empt', desc: 'Pre-empt: Ink raises endpoint coverage to 95%, suggests disabling a risky account, and shows posture at a glance.', start: chapterStart('t1') },
-  { id: 'detect', label: 'Detect', desc: 'Detect: 43 alerts tonight, Ink clears all but 2, explains one with 97% confidence and evidence, and maps the impossible travel.', start: chapterStart('t2') },
-  { id: 'respond', label: 'Respond', desc: 'Respond: a person approves Ink’s fix with Undo available, asks a question in plain words, and approves from a phone.', start: chapterStart('t3') },
-  { id: 'loop', label: 'Loop', desc: 'Pre-empt, detect, respond. One loop, always on. inkwell, Black Hat USA booth 2417.', start: chapterStart('loop') },
+  { id: 'preempt', label: 'Pre-empt', desc: 'Pre-empt: Ink raises endpoint coverage to 95%, suggests disabling a risky account, and shows posture at a glance.', start: startOf('t1') },
+  { id: 'detect', label: 'Detect', desc: 'Detect: 43 alerts tonight, Ink clears all but 2, explains one with 97% confidence and evidence, and maps the impossible travel.', start: startOf('t2') },
+  { id: 'respond', label: 'Respond', desc: 'Respond: a person approves Ink’s fix with Undo available, asks a question in plain words, and approves from a phone.', start: startOf('t3') },
+  { id: 'loop', label: 'Loop', desc: 'Pre-empt, detect, respond. One loop, always on. inkwell, Black Hat USA booth 2417.', start: startOf('loop') },
 ]
 
 const shotAt = (t: number) => {
@@ -56,15 +59,90 @@ const sceneAt = (t: number) => {
   SCENES.forEach((s, j) => { if (t >= s.start) i = j })
   return i
 }
+/** Camera x on the canvas: one PAN per completed glide, eased within the current one. */
+function cameraX(t: number) {
+  let x = 0
+  for (const sh of SHOTS) {
+    const d = ENTER_DUR[sh.enter]
+    if (!d || t < sh.start) continue
+    x += PAN * eIO(Math.min(1, (t - sh.start) / d))
+  }
+  return x
+}
 
 /* ---------------------------------------------------------------- stage */
-function InkBand({ p, color, P }: { p: number; color: string; P: typeof DARK }) {
-  const { lead } = inkFronts(p)
+const lerpPt = (a: readonly [number, number, number], b: readonly [number, number, number], k: number) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)] as const
+const OCTO_STEP = (step: number): [number, number, number] => [STEP_X[step], STEP_Y - 50, 40]
+
+/** Octopus guide: leaves the intro, marks the active step, then carries the loop and end card. */
+function octoAt(t: number, stepPos: number): readonly [number, number, number, number] {
+  const L = startOf('loop'), E = startOf('end')
+  const hud: [number, number, number] = [lerp(OCTO_STEP(0)[0], OCTO_STEP(2)[0], stepPos / 2), OCTO_STEP(0)[1] - 6 * Math.sin(Math.PI * (stepPos % 1)), 40]
+  if (t < 3.5) return [0, 0, 0, 0]
+  if (t < 4.3) { const p = lerpPt([960, 420, 250], OCTO_STEP(0), eIO(pr(t, 3.5, 4.3))); return [p[0], p[1], p[2], 1] }
+  if (t < L) return [...hud, 1]
+  if (t < E) { const p = lerpPt(hud, [LOOP.cx, LOOP.cy - 6, 170], eIO(pr(t, L, L + 1.0))); return [p[0], p[1], p[2], 1] }
+  const p = lerpPt([LOOP.cx, LOOP.cy - 6, 170], [960, 410, 300], eIO(pr(t, E, E + 0.8)))
+  const out = eIO(pr(t, E + 2.6, E + 3.3))
+  return [p[0], p[1] - 30 * out, p[2] * (1 - 0.6 * out), 1 - out]
+}
+
+/** Step position as a float (0..2) so the octopus swims between steps during a chapter glide. */
+function stepPosAt(t: number) {
+  const s2 = startOf('t2'), s3 = startOf('t3')
+  return eIO(pr(t, s2, s2 + 1.05)) + eIO(pr(t, s3, s3 + 1.05))
+}
+
+function Overlay({ t }: { t: number }) {
+  const P = LIGHT
+  const L = startOf('loop'), E = startOf('end')
+  const sp = stepPosAt(t)
+  const words = ['Pre-empt', 'Detect', 'Respond']
+  const shot = SHOTS[shotAt(t)]
+  // Words: intro line (y 872) → step indicator → loop labels → gone.
+  const intro = eIO(pr(t, 3.5, 4.3))
+  const toLoop = eIO(pr(t, L, L + 1.0))
+  const gone = eIO(pr(t, E, E + 0.6))
+  const [ox, oy, os, oo] = octoAt(t, sp)
+  const lineO = intro * (1 - toLoop)
   return (
-    <g filter="url(#wobble)">
-      <path d={inkEdge(lead + 28, p, 1)} fill={P.sec} />
-      <path d={inkEdge(lead + 13, p, 1)} fill={P.pri} />
-      <path d={inkEdge(lead, p, 1)} fill={color} />
+    <g>
+      {t >= 3.5 && gone < 1 && (
+        <g opacity={1 - gone}>
+          {[0, 1].map((i) => <line key={i} x1={STEP_X[i] + 92} x2={STEP_X[i + 1] - 92} y1={STEP_Y - 11} y2={STEP_Y - 11} stroke={i < Math.round(sp) ? P.fg2 : P.lineS} strokeWidth={2} opacity={lineO} />)}
+          {words.map((w, i) => {
+            const active = Math.abs(sp - i) < 0.5 && toLoop === 0
+            // Hide the active word while its chapter title is on screen (the title *is* that word).
+            const titling = /^t\d$/.test(shot.id) && shot.step === i && t - shot.start > 0.3 && t - shot.start < shot.dur - 0.05
+            if (titling) return null
+            const from: [number, number, number] = [730 + i * 230, 872, 42]
+            const hud: [number, number, number] = [STEP_X[i] + (active ? 8 : 0), STEP_Y, 32]
+            const lp: [number, number, number] = [LOOP_LABELS[i][0], LOOP_LABELS[i][1], 44]
+            const a = lerpPt(from, hud, intro)
+            const p = lerpPt(a, lp, toLoop)
+            const fill = toLoop > 0 ? P.fg : active ? P.pri : i < sp ? P.fg2 : P.fg3
+            return <Tx key={w} x={p[0]} y={p[1]} size={p[2]} w={active || toLoop > 0.5 ? 680 : 560} anchor="middle" fill={fill}>{w}</Tx>
+          })}
+        </g>
+      )}
+      {TITLES[shot.id] && <TitleWord t={t - shot.start} dur={shot.dur} {...TITLES[shot.id]} />}
+      {oo > 0 && <g opacity={oo}><Octo x={ox} y={oy} size={os} /></g>}
+    </g>
+  )
+}
+
+/** Chapter accent: a thin primary + secondary brush stroke riding the glide. */
+function Stroke({ p }: { p: number }) {
+  const x = lerp(W + 200, -400, eIO(p))
+  const d = (off: number) => {
+    const pts: string[] = []
+    for (let y = -40; y <= H + 40; y += 20) pts.push(`${(x + off + Math.sin(y / 130 + p * 7) * 70 + Math.sin(y / 41 + p * 4) * 16).toFixed(1)} ${y}`)
+    return 'M' + pts.join('L')
+  }
+  return (
+    <g fill="none" strokeLinecap="round" opacity={Math.sin(Math.PI * p)}>
+      <path d={d(0)} stroke={LIGHT.pri} strokeWidth={5} />
+      <path d={d(26)} stroke={LIGHT.sec} strokeWidth={3} />
     </g>
   )
 }
@@ -74,44 +152,39 @@ export function Stage({ t, calm }: { t: number; calm: boolean }) {
   const S = SHOTS[i]
   const lt = t - S.start
   const ed = ENTER_DUR[S.enter]
-  const cur = <S.C t={lt} />
-  const pal = (sh: Shot) => (sh.theme === 'dark' ? DARK : LIGHT)
-  let body = cur
-  if (i > 0 && lt < ed) {
+  const cam = cameraX(t)
+  const moving = i > 0 && ed > 0 && lt < ed
+  let body = <S.C t={lt} />
+  if (moving) {
     const A = SHOTS[i - 1]
-    const from = <A.C t={t - A.start} />
     const p = lt / ed
-    if (calm || S.enter === 'fade') body = <g>{from}<g opacity={eIO(p)}>{cur}</g></g>
-    else if (S.enter === 'push') {
-      const e = eIO(p)
-      body = (
-        <g>
-          <g opacity={1 - e} transform={`translate(${-90 * e} 0)`}>{from}</g>
-          <g opacity={e} transform={`translate(${140 * (1 - e)} 0)`}>{cur}</g>
-        </g>
-      )
+    const e = eIO(p)
+    const from = <A.C t={t - A.start} />
+    if (calm) {
+      body = <g>{p < 0.5 ? from : body}</g>
     } else {
-      const { trail } = inkFronts(p)
+      // Glide: pan one canvas-width, dipping scale slightly; blur follows speed.
+      const dip = 1 - 0.07 * Math.sin(Math.PI * p)
+      const blur = 26 * 4 * p * (1 - p)
       body = (
         <g>
-          {from}
-          <InkBand p={p} color={S.enter === 'inkBlack' ? '#050505' : '#f7f7f5'} P={pal(S)} />
-          <mask id="inkTrail" maskUnits="userSpaceOnUse" x={0} y={0} width={W} height={H}>
-            <rect width={W} height={H} fill="#000" />
-            <path d={inkEdge(trail, p, 1)} fill="#fff" filter="url(#wobble)" />
-          </mask>
-          <g mask="url(#inkTrail)">{cur}</g>
+          <filter id="mblur" x={-200} y={0} width={W + 400} height={H} filterUnits="userSpaceOnUse">
+            <feGaussianBlur stdDeviation={`${blur.toFixed(2)} 0`} />
+          </filter>
+          <g transform={`translate(960 540) scale(${dip}) translate(-960 -540)`} filter={blur > 0.5 ? 'url(#mblur)' : undefined}>
+            <g transform={`translate(${-PAN * e} 0)`}>{from}</g>
+            <g transform={`translate(${PAN * (1 - e)} 0)`}>{body}</g>
+          </g>
+          {S.enter === 'chapter' && <Stroke p={p} />}
         </g>
       )
     }
   }
-  // Step indicator follows the shot (switches theme halfway through an ink pass).
-  const hudShot = i > 0 && lt < ed * 0.55 ? SHOTS[i - 1] : S
-  const hudO = hudShot.step === null ? 0 : Math.min(1, (t - SHOTS[1].start) / 0.4)
   return (
     <g>
+      <Canvas offset={cam * 0.35} />
       {body}
-      {hudShot.step !== null && <Steps step={hudShot.step} P={pal(hudShot)} o={hudO} />}
+      <Overlay t={t} />
     </g>
   )
 }
