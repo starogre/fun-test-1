@@ -9,7 +9,7 @@ import { Avatar, Highlight, SeverityGlyph, SeverityTag, StatusText, cx } from '.
  *   ≥ 28rem  adds project and assignee
  *   ≥ 48rem  full row with columns
  */
-export function AlertRow({ a, q = '', selected, onOpen, layoutPrefix }: { a: Alert; q?: string; selected?: boolean; onOpen?: () => void; layoutPrefix?: string }) {
+export function AlertRow({ a, q = '', selected, onOpen, layoutPrefix }: { a: Alert; q?: string; selected?: boolean; onOpen?: (e: React.MouseEvent) => void; layoutPrefix?: string }) {
   const p = projectById(a.project)
   const u = userById(a.assignee)
   return (
