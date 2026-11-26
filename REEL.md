@@ -1,0 +1,145 @@
+# Inkwell — Black Hat reel
+
+A ~60 second, loopable, sound-off product reel for the booth screen and the
+website. Rendered live as SVG (`/reel`, `reel.html`), driven by one clock, so it
+can be scrubbed, paused and chaptered like a video.
+
+Each step below was drafted, then critiqued from the seat of a product marketing
+manager prepping for Black Hat, then revised. The critiques are kept so the
+reasoning is visible.
+
+---
+
+## Step 1 · Script
+
+### Draft v1
+> Black screen. "Meet Ink, your AI security analyst." Feature tour: dashboard,
+> alerts table, AI summaries, command palette, mobile app, design system.
+> End card with logo.
+
+### PMM critique
+- **It's a feature tour.** Every booth on the floor shows a dashboard pan. Nobody
+  stops walking for "and here's our table".
+- **Black Hat is allergic to "AI magic".** The audience is practitioners who've
+  been burned by black-box auto-remediation. "AI analyst" alone reads as hype.
+  We have to show *receipts*: confidence, evidence, a human approving, an undo.
+- **No story.** Give the viewer one incident to follow, start to finish.
+- **Sound-off, 3 meters away.** Reels on the floor play muted on a big screen
+  people glance at while walking. Words on screen must be few and huge; the first
+  3 seconds must hook.
+- **The brand is our edge.** Everyone else is neon-on-navy. A grayscale product
+  where the *only* color is a magenta octopus is instantly recognizable from across
+  the hall. Use the ink as the transition language so the brand *is* the motion.
+
+### Script v2 (final)
+One night at Halyard Freight, told in nine beats. On-screen words in quotes;
+everything else is picture.
+
+| # | Beat | On screen | Why it's there |
+|---|---|---|---|
+| 1 | **Drop** | A single drop of ink falls on black, ripples, blooms into the octopus. "Meet Ink." | Hook: motion in the first second, brand in the first three. |
+| 2 | **Flood** | Alerts pour in; a counter races to "44 alerts since midnight". | The pain, without a word of explanation. |
+| 3 | **Triage** | An ink wave sweeps across, Ink riding it. Rows dim, strike through, collapse. Counter falls 44 → 2. "Ink closed 41. 2 need you." | The core promise in one image. |
+| 4 | **Morning** | Ink blooms open into the desktop overview. Camera visits the briefing, lifts the "Triaged by Ink" KPI out of the grid, rises the chart. "Your morning, already triaged." | Proof that the promise is measured. |
+| 5 | **Receipts** | Briefing card expands into the critical alert. Ink's read types out, confidence ring fills to 97%, a sign-in arc draws Rotterdam → Lagos. Cursor approves "Revoke all sessions"; an Undo toast appears. "Shows its work." / "Waits for your yes." | The Black Hat-specific beat: transparency and human control. Longest scene. |
+| 6 | **Ask** | ⌘K. "is the public bucket leaking?" Ink answers in plain words. "Just ask." | AI-first interaction, shown not told. |
+| 7 | **Anywhere** | Ink drips down the screen into a phone. Push notification, tap, card expands to detail, thumb approves. "Approve from anywhere." | Mobile, and the same human-in-the-loop moment at 390px. |
+| 8 | **Calm** | Desktop and phone side by side. A crisp circle flips dark → light. Severity glyphs: shape, not color. "One color. It's Ink." | The design story for the designers and buyers who care about fatigue. |
+| 9 | **End card** | Magenta flood, black bloom, octopus, "inkwell", "Black Hat USA · Booth 2417". Loops. | Where to find us. Loops cleanly back to beat 1's black. |
+
+**Critique of v2:** nine beats in a minute is tight, but beats 2–3 and 4–6 share
+a frame, so it plays as four movements (pain → promise → proof → reach) with a
+coda. Total on-screen copy is ~35 words. Keep it there.
+
+---
+
+## Step 2 · Focus areas
+
+| Area | Product message | Design / interaction message |
+|---|---|---|
+| **Triage at scale** | 92% of alerts closed without a human, every close logged and reversible | List enter/exit, strike-through, collapse; severity as shape |
+| **Transparency** | Evidence + confidence on every call | Ink's read card, confidence ring, geo arc widget |
+| **Human in the loop** | Ink proposes, people approve, Undo always | Squish press, optimistic state flip, toast with Undo |
+| **Ask Ink** | Natural-language questions answered from your data | ⌘K palette, streaming answer |
+| **Anywhere** | Same workflow on a phone | Bottom tabs, card → detail shared element, thumb-zone actions |
+| **Calm by design** | Less fatigue at 3 a.m. | Grayscale, one brand color, dark/light parity |
+
+**PMM critique:** "Calm by design" is the one area buyers won't ask for at the
+booth. Keep it, it's what makes the reel *look* different, but give it 4–5 s,
+not a full scene of explanation, and keep design callouts as small annotations
+on top of product moments rather than separate "design" scenes.
+
+---
+
+## Step 3 · Screens & widgets
+
+| Shot | Source in the product | Framing |
+|---|---|---|
+| Alert column | `AlertRow` / queue | Stylized, full height, right two-thirds of frame |
+| Counter | KPI number styling | Huge type, left third |
+| Desktop overview | Prototype `/` at 1440 | Full window, then push-ins |
+| Briefing card | `Briefing` widget | Close-up 1.7× |
+| "Triaged by Ink" KPI | `Kpi` widget | **Cut-out**: lifted from the grid, rest of the UI dimmed |
+| Alerts-closed chart | `ClosedChart` | 1.25×, bars rise, one tooltip |
+| Alert detail | `/alerts/ALR-4821` | Full window, then 1.6× on Ink's read |
+| Confidence ring + sign-in arc | New widgets, built for the reel | Close-ups, drawn on |
+| Approve button + Undo toast | Detail actions + `Toast` | Cursor press, close-up |
+| ⌘K palette | `Palette` with Ask Ink | Centered over dimmed detail |
+| Phone: notification, list, detail | Prototype at 390 | One phone, large, right half; headline left |
+| Desktop + phone, light/dark | Both themes | Side by side for the theme flip |
+
+**PMM critique:** we nearly left out a "map moment". Security buyers love a
+geography beat; Rotterdam → Lagos in 4 minutes is the entire alert in one
+glance. Added the **sign-in arc** widget. We also cut the alerts *table*: it's
+the least cinematic screen and the flood already says "lots of alerts".
+
+---
+
+## Step 4 · Pacing & transitions
+
+Total **62.5 s**. Transitions alternate between *amorphous* (ink: bloom, wave,
+drip, flood) for big chapter changes and *crisp* (card expand, cut, circle) for
+moments inside the product. Ink never covers a product close-up; it only moves
+us between places.
+
+| Time | Scene | In | Camera / key moments |
+|---|---|---|---|
+| 0.0 – 5.0 | 1 Drop | Black | Drop 0.4 · ripples 1.1 · bloom → octopus 2.0 · "Meet Ink." 2.6 |
+| 5.0 – 18.4 | 2–3 Flood & triage | Hard cut | Counter 0 → 44 · **ink wave** 10.4 with Ink riding · 44 → 2 · rows collapse · callout |
+| 17.4 – 27.8 | 4 Morning | **Ink bloom** from the surviving critical row | Wide → briefing 1.7× → KPI cut-out → chart |
+| 27.4 – 39.0 | 5 Receipts | **Card expand** (crisp) | Ink's read 1.6× → ring → arc → approve → Undo |
+| 39.0 – 45.4 | 6 Ask | Cut to dimmed frame | ⌘K · typing · streamed answer |
+| 44.4 – 53.4 | 7 Anywhere | **Ink drip** from the top | Notification → tap → expand → approve |
+| 53.0 – 58.0 | 8 Calm | **Ink wave** | **Circle flip** dark → light · glyph legend |
+| 57.4 – 62.5 | 9 End card | **Ink flood** | Octopus · wordmark · booth |
+
+**PMM critique:**
+- The receipts scene (5) is the money shot, so it gets the most time (11.6 s)
+  and two headlines.
+- 13 s on flood + triage felt long on paper, but the counter turning around
+  (44 → 2) is the most screenshot-able moment in the reel. Kept, tightened the
+  flood to 5.4 s.
+- Every headline stays on screen ≥ 2.5 s, long enough to read at a glance.
+- The loop point: end card fades to black, beat 1 starts on black. Seamless on a
+  booth screen.
+
+---
+
+## Step 5 · Animation notes
+
+- **One clock.** Every frame is a pure function of `t`, so scrubbing, chapters
+  and pausing are exact.
+- **Ink transitions** are SVG masks: blobs merged by a goo filter (blur + alpha
+  threshold) and roughened with turbulence, with a magenta rim drawn just ahead of
+  the reveal so the edge bleeds like ink in water.
+- **Crisp moments** use plain geometry: rect interpolation for the card expand, a
+  hard-edged circle for the theme flip, stroke-dashoffset for lines and arcs.
+- **Camera** is a focus point + scale, eased between keyframes.
+- **Reduced motion:** nothing autoplays. When the OS or the app asks for reduced
+  motion, ink transitions become crossfades.
+- **Accessibility:** controls are real buttons and a range input; Space plays and
+  pauses, ← → seek 5 s; the current chapter's description is announced politely.
+
+## Step 6 · Review of the rendered reel
+
+See the bottom of this file after the first render.
