@@ -8,6 +8,33 @@ Each step below was drafted, then critiqued from the seat of a product marketing
 manager prepping for Black Hat, then revised. The critiques are kept so the
 reasoning is visible.
 
+## Revision 4 · zoom and morph instead of sliding
+
+**Feedback:** better, but coming in from the side every time is repetitive. Make it
+feel zoomed in and out, with widgets coming in and out of the UI or morphing into
+the next screen.
+
+**Transition vocabulary** (each shot enters *out of* something in the previous one)
+
+| Kind | What happens | Used for |
+|---|---|---|
+| **Morph** | The outgoing widget's shape interpolates into the next widget's shape; the next widget is revealed *through* that shape while both ride the same zoom. | Indicator word → coverage card · coverage → Ink suggestion · indicator → night-shift panel · panel → Ink's read · Ink's read → sign-in map · indicator → approve card · ⌘K box → phone screen |
+| **Zoom-out reveal** | A close-up shrinks into its real slot and the rest of the UI pops in around it, staggered, with a little overshoot. | Ink suggestion → briefing card inside the full dashboard |
+| **Dive** | The camera plunges into a point; the next screen settles in from slightly smaller. | Dashboard → "Detect" · loop → end card |
+| **Depth** | The outgoing screen recedes, the next arrives from slightly larger. | Approve → Ask Ink |
+| **Shrink into the indicator** | The whole screen is sucked into the next step's word, which then grows into the chapter title. | Sign-in map → "Respond" · phone → loop |
+| **Ripple** | Thin primary + secondary wavy rings expand from the focus point on chapter changes. | Detect, Respond, Loop |
+
+The dot grid scales with the zoom, so the canvas itself feels deeper or closer.
+Nothing ever slides in sideways, and nothing fades the full frame.
+
+**PMM critique:** the reel now has the "product as a living object" feel buyers
+remember. The dashboard *assembles itself* around Ink's suggestion, and a dark
+night-shift panel *becomes* Ink's explanation, which *becomes* the map. Fixed while
+reviewing: morphs first read as empty slabs (content now fades in early and is
+clipped to the morphing shape), and dark-to-light zooms washed gray (dark shapes
+now morph into dark shapes). Still ~60 fps in iPhone emulation.
+
 ## Revision 3 · no more flashing: one canvas, camera glides, hand-offs
 
 **Feedback:** lots of black fade transitions; the screen felt like it was flashing.

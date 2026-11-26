@@ -1,7 +1,7 @@
 import { useId, type ReactNode } from 'react'
 import { Icon, type IconName } from '../components/Icon'
 import { metrics, weekly, type Severity } from '../data/mock'
-import { Avatar, Btn, Card, Glyph, H, MONO, Octo, Spark, Tx, cl, eOut, pr, type Pal } from './kit'
+import { Avatar, Btn, Card, Glyph, H, MONO, Octo, Spark, Tx, cl, eBack, eOut, pr, type Pal } from './kit'
 
 export const typed = (s: string, p: number) => s.slice(0, Math.round(s.length * cl(p)))
 
@@ -51,13 +51,16 @@ export function IconAt({ name, x, y, size = 26, color }: { name: IconName; x: nu
   return <g transform={`translate(${x - size / 2} ${y - size / 2})`} style={{ color }}><Icon name={name} size={size} /></g>
 }
 
-export function Window({ P, active, children }: { P: Pal; active: number; children: ReactNode }) {
+export function Window({ P, active, children, chromeO = 1 }: { P: Pal; active: number; children: ReactNode; chromeO?: number }) {
   const id = useId().replace(/:/g, '')
   return (
     <g>
+      <g opacity={chromeO}>
       <rect x={WIN.x} y={WIN.y} width={WIN.w} height={WIN.h} rx={34} fill={P.bg} stroke={P.line} strokeWidth={2} />
       <clipPath id={`win${id}`}><rect x={WIN.x} y={WIN.y} width={WIN.w} height={WIN.h} rx={34} /></clipPath>
+      </g>
       <g clipPath={`url(#win${id})`}>
+        <g opacity={chromeO}>
         <Octo x={WIN.x + 58} y={WIN.y + 60} size={44} animate={false} />
         <Tx x={WIN.x + 90} y={WIN.y + 70} size={28} w={680} fill={P.fg}>inkwell</Tx>
         <rect x={WIN.x + 24} y={WIN.y + 112} width={226} height={52} rx={26} fill="none" stroke={P.line} strokeWidth={1.5} />
@@ -74,6 +77,7 @@ export function Window({ P, active, children }: { P: Pal; active: number; childr
             </g>
           )
         })}
+        </g>
         {children}
       </g>
     </g>
@@ -184,17 +188,28 @@ function Activity({ P }: { P: Pal }) {
   )
 }
 
-export function Overview({ P, typeP = 1, kpiN = 92, draw = 1, barsP = 1, tip = 0, press = 0, hideKpi2 = false }: { P: Pal; typeP?: number; kpiN?: number; draw?: number; barsP?: number; tip?: number; press?: number; hideKpi2?: boolean }) {
+/** A widget popping into its slot: scale up from its own center with a small overshoot. */
+function Pop({ a, d, box, children }: { a: number; d: number; box: { x: number; y: number; w: number; h: number }; children: ReactNode }) {
+  const e = eBack(pr(a, d, d + 0.5))
+  if (e >= 0.999 && a >= d + 0.5) return <>{children}</>
+  if (e <= 0) return null
+  const cx = box.x + box.w / 2, cy = box.y + box.h / 2
+  return <g opacity={cl(e * 2)} transform={`translate(${cx} ${cy}) scale(${0.55 + 0.45 * e}) translate(${-cx} ${-cy})`}>{children}</g>
+}
+
+/** `appear` 0→1 pops the widgets in around the briefing card (which is always present). */
+export function Overview({ P, typeP = 1, kpiN = 92, draw = 1, barsP = 1, tip = 0, press = 0, hideKpi2 = false, appear = 1 }: { P: Pal; typeP?: number; kpiN?: number; draw?: number; barsP?: number; tip?: number; press?: number; hideKpi2?: boolean; appear?: number }) {
+  const B1 = { x: CX0, y: 870, w: 302, h: 200 }, B2 = { x: 773, y: 870, w: 302, h: 200 }
   return (
-    <Window P={P} active={0}>
-      <Tx x={CX0} y={WIN.y + 82} size={44} w={660} fill={P.fg} ls={-0.8}>Overview</Tx>
+    <Window P={P} active={0} chromeO={cl(appear * 2.5)}>
+      <g opacity={cl(appear * 3 - 0.3)}><Tx x={CX0} y={WIN.y + 82} size={44} w={660} fill={P.fg} ls={-0.8}>Overview</Tx></g>
       <Briefing P={P} typeP={typeP} press={press} />
-      <Kpi P={P} box={KPI1} value="4m 12s" label="Time to detect" delta="↓ 18%" series={metrics.mttd.series} draw={draw} />
-      {!hideKpi2 && <Kpi P={P} box={KPI2} value={`${kpiN}%`} label="Triaged by Ink" delta="↑ 6%" series={metrics.triaged.series} draw={draw} />}
-      <Chart P={P} barsP={barsP} tip={tip} />
-      <Activity P={P} />
-      <Kpi P={P} box={{ x: CX0, y: 870, w: 302, h: 200 }} value="38m" label="Time to contain" delta="↓ 11%" series={metrics.mttr.series} />
-      <Kpi P={P} box={{ x: 773, y: 870, w: 302, h: 200 }} value="15" label="Open alerts" delta="↓ 25%" series={metrics.open.series} />
+      <Pop a={appear} d={0.1} box={KPI1}><Kpi P={P} box={KPI1} value="4m 12s" label="Time to detect" delta="↓ 18%" series={metrics.mttd.series} draw={draw} /></Pop>
+      {!hideKpi2 && <Pop a={appear} d={0.18} box={KPI2}><Kpi P={P} box={KPI2} value={`${kpiN}%`} label="Triaged by Ink" delta="↑ 6%" series={metrics.triaged.series} draw={draw} /></Pop>}
+      <Pop a={appear} d={0.22} box={CHART}><Chart P={P} barsP={barsP} tip={tip} /></Pop>
+      <Pop a={appear} d={0.32} box={ACT}><Activity P={P} /></Pop>
+      <Pop a={appear} d={0.4} box={B1}><Kpi P={P} box={B1} value="38m" label="Time to contain" delta="↓ 11%" series={metrics.mttr.series} /></Pop>
+      <Pop a={appear} d={0.46} box={B2}><Kpi P={P} box={B2} value="15" label="Open alerts" delta="↓ 25%" series={metrics.open.series} /></Pop>
     </Window>
   )
 }

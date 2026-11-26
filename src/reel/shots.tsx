@@ -9,11 +9,11 @@ import { FloodRow, Overview, Phone, PhoneDetail, PhoneList, flood, survivorY, su
 /* ----------------------------------------------------------- shared bits */
 /** The shared canvas: one light tone for the whole reel, dot grid that drifts with the camera. */
 export const CANVAS = LIGHT
-export function Canvas({ offset }: { offset: number }) {
+export function Canvas({ zoom = 1 }: { zoom?: number }) {
   return (
     <g>
       <rect width={W} height={H} fill={CANVAS.stage} />
-      <pattern id="canvasDots" width={40} height={40} patternUnits="userSpaceOnUse" patternTransform={`translate(${-offset % 40} 0)`}>
+      <pattern id="canvasDots" width={40} height={40} patternUnits="userSpaceOnUse" patternTransform={`translate(960 540) scale(${zoom}) translate(-960 -540)`}>
         <circle cx={20} cy={20} r={1.6} fill={CANVAS.lineS} />
       </pattern>
       <rect width={W} height={H} fill="url(#canvasDots)" opacity={0.55} />
@@ -164,13 +164,14 @@ export function Suggest({ t }: { t: number }) {
   )
 }
 
+export const POSTURE_S0 = 0.8
 export function Posture({ t }: { t: number }) {
   const P = LIGHT
-  const s = lerp(0.8, 0.845, eOut(pr(t, 0, 2.4)))
+  const s = lerp(POSTURE_S0, 0.845, eOut(pr(t, 0, 2.5)))
   return (
     <g>
       <g transform={`translate(960 522) scale(${s}) translate(-960 -540)`}>
-        <Overview P={P} typeP={1} />
+        <Overview P={P} typeP={1} appear={pr(t, 0.35, 1.6)} />
       </g>
       <Caption t={t} b={2.8} text="Security you can read at a glance." P={LIGHT} />
     </g>
@@ -211,13 +212,14 @@ export function Triage({ t }: { t: number }) {
       {sweep < 1 && <g>{left(false)}{rows(false)}</g>}
       {sweep > 0 && (
         <>
-          {sweep < 1 && <path d={inkEdge(lead + 16, sweep, 2, 40)} fill={P.sec} filter="url(#wobble)" />}
+          {sweep < 1 && <path d={inkEdge(lead + 16, sweep, 2, 40)} fill={P.sec} />}
           <mask id="sweepM" maskUnits="userSpaceOnUse" x={0} y={0} width={W} height={H}>
             <rect width={W} height={H} fill="#000" />
-            <path d={inkEdge(lead, sweep, 2, 40)} fill="#fff" filter="url(#wobble)" />
+            <path d={inkEdge(lead, sweep, 2, 40)} fill="#fff" />
           </mask>
           <g mask={sweep < 1 ? 'url(#sweepM)' : undefined}>
-                  {left(true)}
+            {panel}
+            {left(true)}
             {rows(true)}
           </g>
           {sweep < 1 && <Octo x={lead - 30} y={525} size={170} />}

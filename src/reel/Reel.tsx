@@ -5,30 +5,48 @@ import { Octopus } from '../components/Octopus'
 import { cx } from '../components/ui'
 import { useCalm } from '../design/prefs'
 import { spring } from '../design/tokens'
-import { Defs, H, LAV, LIGHT, MAG, Octo, Tx, W, eIO, lerp, pr } from './kit'
-import { Approve, Ask, Canvas, Coverage, End, Geo, InkRead, LOOP, LOOP_LABELS, Loop, Mobile, Open, Posture, STEP_X, STEP_Y, Suggest, TITLES, TITLE_DUR, TitleWord, TitleDetect, TitlePreempt, TitleRespond, Triage } from './shots'
+import { DARK, Defs, H, LAV, LIGHT, MAG, Octo, Tx, W, eIO, eIn, eOut, lerp, pr } from './kit'
+import { Approve, Ask, Canvas, Coverage, End, Geo, InkRead, LOOP, LOOP_LABELS, Loop, Mobile, Open, Posture, POSTURE_S0, STEP_X, STEP_Y, Suggest, TITLES, TITLE_DUR, TitleWord, TitleDetect, TitlePreempt, TitleRespond, Triage } from './shots'
 
 /* ------------------------------------------------------------- timeline */
-// Every shot lives on one continuous canvas. Moving to the next shot is a camera
-// glide, never a fade, so the frame never dips in brightness.
-type Enter = 'none' | 'glide' | 'chapter'
-type Shot = { id: string; C: ComponentType<{ t: number }>; dur: number; enter: Enter; step: number | null }
+// Shots share one light canvas. Each shot enters out of something in the previous
+// one: a widget morphs into the next widget, the camera zooms out to reveal the
+// UI around it, dives into a point, or the screen shrinks into the step indicator.
+type R = { x: number; y: number; w: number; h: number }
+type Enter =
+  | { kind: 'none' }
+  | { kind: 'morph'; dur: number; from: R; to: R; fill: string; rx: [number, number]; open?: boolean }
+  | { kind: 'dive'; dur: number; at: [number, number] }
+  | { kind: 'depth'; dur: number }
+  | { kind: 'shrink'; dur: number; at: [number, number] }
+type Shot = { id: string; C: ComponentType<{ t: number }>; dur: number; enter: Enter; step: number | null; ripple?: [number, number] }
+
+/** Screen rect of a CloseUp (w×h at scale s, centered at y=cy) after t seconds of drift. */
+const close = (w: number, h: number, s: number, cy: number, t: number, sub?: R): R => {
+  const k = s * (1 + 0.025 * t)
+  if (!sub) return { x: 960 - (w * k) / 2, y: cy - (h * k) / 2, w: w * k, h: h * k }
+  return { x: 960 + (sub.x - w / 2) * k, y: cy + (sub.y - h / 2) * k, w: sub.w * k, h: sub.h * k }
+}
+const hudWord = (step: number): R => ({ x: STEP_X[step] - 78, y: STEP_Y - 30, w: 156, h: 42 })
+const briefing: R = { x: 960 + (450 - 960) * POSTURE_S0, y: 522 + (210 - 540) * POSTURE_S0, w: 625 * POSTURE_S0, h: 200 * POSTURE_S0 }
+const D = { morph: 0.95, dive: 0.85, depth: 0.75, shrink: 0.9 }
+
 const SHOT_LIST: Shot[] = [
-  { id: 'open', C: Open, dur: 4.2, enter: 'none', step: null },
-  { id: 't1', C: TitlePreempt, dur: TITLE_DUR, enter: 'none', step: 0 },
-  { id: 'coverage', C: Coverage, dur: 2.6, enter: 'glide', step: 0 },
-  { id: 'suggest', C: Suggest, dur: 3.0, enter: 'glide', step: 0 },
-  { id: 'posture', C: Posture, dur: 2.5, enter: 'glide', step: 0 },
-  { id: 't2', C: TitleDetect, dur: TITLE_DUR + 0.4, enter: 'chapter', step: 1 },
-  { id: 'triage', C: Triage, dur: 4.8, enter: 'glide', step: 1 },
-  { id: 'read', C: InkRead, dur: 3.6, enter: 'glide', step: 1 },
-  { id: 'geo', C: Geo, dur: 2.5, enter: 'glide', step: 1 },
-  { id: 't3', C: TitleRespond, dur: TITLE_DUR + 0.4, enter: 'chapter', step: 2 },
-  { id: 'approve', C: Approve, dur: 3.2, enter: 'glide', step: 2 },
-  { id: 'ask', C: Ask, dur: 3.4, enter: 'glide', step: 2 },
-  { id: 'mobile', C: Mobile, dur: 3.8, enter: 'glide', step: 2 },
-  { id: 'loop', C: Loop, dur: 3.8, enter: 'chapter', step: null },
-  { id: 'end', C: End, dur: 3.4, enter: 'glide', step: null },
+  { id: 'open', C: Open, dur: 4.2, enter: { kind: 'none' }, step: null },
+  { id: 't1', C: TitlePreempt, dur: TITLE_DUR, enter: { kind: 'none' }, step: 0 },
+  { id: 'coverage', C: Coverage, dur: 2.7, step: 0, enter: { kind: 'morph', dur: D.morph, from: hudWord(0), to: close(760, 300, 1.35, 450, 0), fill: LIGHT.surface, rx: [21, 48] } },
+  { id: 'suggest', C: Suggest, dur: 3.0, step: 0, enter: { kind: 'morph', dur: D.morph, from: close(760, 300, 1.35, 450, 2.7), to: close(1000, 330, 1.25, 450, 0), fill: LIGHT.secSoft, rx: [52, 50] } },
+  { id: 'posture', C: Posture, dur: 2.8, step: 0, enter: { kind: 'morph', dur: 1.05, from: close(1000, 330, 1.25, 450, 3.0), to: briefing, fill: LIGHT.secSoft, rx: [54, 22], open: true } },
+  { id: 't2', C: TitleDetect, dur: TITLE_DUR + 0.3, step: 1, enter: { kind: 'dive', dur: D.dive, at: [briefing.x + 80, briefing.y + 150] }, ripple: [briefing.x + 80, briefing.y + 150] },
+  { id: 'triage', C: Triage, dur: 4.8, step: 1, enter: { kind: 'morph', dur: D.morph, from: hudWord(1), to: { x: 80, y: 130, w: 1760, h: 790 }, fill: DARK.stage, rx: [21, 48] } },
+  { id: 'read', C: InkRead, dur: 3.6, step: 1, enter: { kind: 'morph', dur: D.morph, from: { x: 80, y: 130, w: 1760, h: 790 }, to: close(1100, 380, 1.2, 450, 0), fill: DARK.secSoft, rx: [48, 53] } },
+  { id: 'geo', C: Geo, dur: 2.6, step: 1, enter: { kind: 'morph', dur: D.morph, from: close(1100, 380, 1.2, 450, 3.6), to: close(760, 420, 1.3, 450, 0), fill: DARK.surface, rx: [57, 47] } },
+  { id: 't3', C: TitleRespond, dur: TITLE_DUR + 0.3, step: 2, enter: { kind: 'shrink', dur: D.shrink, at: [STEP_X[2], STEP_Y - 10] }, ripple: [STEP_X[2], STEP_Y - 10] },
+  { id: 'approve', C: Approve, dur: 3.2, step: 2, enter: { kind: 'morph', dur: D.morph, from: hudWord(2), to: close(1000, 300, 1.25, 420, 0), fill: LIGHT.surface, rx: [21, 50] } },
+  { id: 'ask', C: Ask, dur: 3.4, step: 2, enter: { kind: 'depth', dur: D.depth } },
+  { id: 'mobile', C: Mobile, dur: 3.8, step: 2, enter: { kind: 'morph', dur: 1.05, from: close(1000, 440, 1.15, 430, 3.4), to: { x: 1180, y: 140, w: 382, h: 827 }, fill: LIGHT.bg, rx: [50, 53] } },
+  { id: 'loop', C: Loop, dur: 3.8, step: null, enter: { kind: 'shrink', dur: D.shrink, at: [960, 470] }, ripple: [960, 470] },
+  { id: 'end', C: End, dur: 3.4, step: null, enter: { kind: 'dive', dur: D.dive, at: [960, 464] } },
 ]
 const SHOTS = SHOT_LIST.reduce<(Shot & { start: number })[]>((acc, sh) => {
   const prev = acc[acc.length - 1]
@@ -36,8 +54,6 @@ const SHOTS = SHOT_LIST.reduce<(Shot & { start: number })[]>((acc, sh) => {
   return acc
 }, [])
 export const DURATION = SHOTS[SHOTS.length - 1].start + SHOTS[SHOTS.length - 1].dur
-const ENTER_DUR: Record<Enter, number> = { none: 0, glide: 0.8, chapter: 1.05 }
-const PAN = W * 1.12
 const startOf = (id: string) => SHOTS.find((x) => x.id === id)!.start
 
 type Chapter = { id: string; label: string; desc: string; start: number }
@@ -58,16 +74,6 @@ const sceneAt = (t: number) => {
   let i = 0
   SCENES.forEach((s, j) => { if (t >= s.start) i = j })
   return i
-}
-/** Camera x on the canvas: one PAN per completed glide, eased within the current one. */
-function cameraX(t: number) {
-  let x = 0
-  for (const sh of SHOTS) {
-    const d = ENTER_DUR[sh.enter]
-    if (!d || t < sh.start) continue
-    x += PAN * eIO(Math.min(1, (t - sh.start) / d))
-  }
-  return x
 }
 
 /* ---------------------------------------------------------------- stage */
@@ -90,7 +96,7 @@ function octoAt(t: number, stepPos: number): readonly [number, number, number, n
 /** Step position as a float (0..2) so the octopus swims between steps during a chapter glide. */
 function stepPosAt(t: number) {
   const s2 = startOf('t2'), s3 = startOf('t3')
-  return eIO(pr(t, s2, s2 + 1.05)) + eIO(pr(t, s3, s3 + 1.05))
+  return eIO(pr(t, s2, s2 + 0.9)) + eIO(pr(t, s3, s3 + 0.9))
 }
 
 function Overlay({ t }: { t: number }) {
@@ -131,58 +137,97 @@ function Overlay({ t }: { t: number }) {
   )
 }
 
-/** Chapter accent: a thin primary + secondary brush stroke riding the glide. */
-function Stroke({ p }: { p: number }) {
-  const x = lerp(W + 200, -400, eIO(p))
-  const d = (off: number) => {
+/** Chapter accent: thin primary + secondary wavy rings expanding from the focus point. */
+function Ripple({ p, at }: { p: number; at: [number, number] }) {
+  const ring = (r: number, ph: number) => {
     const pts: string[] = []
-    for (let y = -40; y <= H + 40; y += 20) pts.push(`${(x + off + Math.sin(y / 130 + p * 7) * 70 + Math.sin(y / 41 + p * 4) * 16).toFixed(1)} ${y}`)
-    return 'M' + pts.join('L')
+    for (let i = 0; i <= 72; i++) {
+      const a = (i / 72) * Math.PI * 2
+      const rr = r * (1 + 0.035 * Math.sin(a * 5 + p * 8 + ph) + 0.02 * Math.sin(a * 11 - p * 5))
+      pts.push(`${(at[0] + Math.cos(a) * rr).toFixed(1)} ${(at[1] + Math.sin(a) * rr).toFixed(1)}`)
+    }
+    return 'M' + pts.join('L') + 'Z'
   }
+  const r = 40 + 1500 * eOut(p)
   return (
-    <g fill="none" strokeLinecap="round" opacity={Math.sin(Math.PI * p)}>
-      <path d={d(0)} stroke={LIGHT.pri} strokeWidth={5} />
-      <path d={d(26)} stroke={LIGHT.sec} strokeWidth={3} />
+    <g fill="none" opacity={1 - eIn(p)}>
+      <path d={ring(r, 0)} stroke={LIGHT.pri} strokeWidth={5} />
+      <path d={ring(r * 0.9, 2)} stroke={LIGHT.sec} strokeWidth={3} />
     </g>
   )
 }
+
+const around = (x: number, y: number, k: number) => `translate(${x} ${y}) scale(${k}) translate(${-x} ${-y})`
 
 export function Stage({ t, calm }: { t: number; calm: boolean }) {
   const i = shotAt(t)
   const S = SHOTS[i]
   const lt = t - S.start
-  const ed = ENTER_DUR[S.enter]
-  const cam = cameraX(t)
-  const moving = i > 0 && ed > 0 && lt < ed
+  const en = S.enter
+  const ed = en.kind === 'none' ? 0 : en.dur
   let body = <S.C t={lt} />
-  if (moving) {
+  let zoom = 1
+  if (i > 0 && ed > 0 && lt < ed) {
     const A = SHOTS[i - 1]
     const p = lt / ed
     const e = eIO(p)
     const from = <A.C t={t - A.start} />
+    const to = body
     if (calm) {
-      body = <g>{p < 0.5 ? from : body}</g>
-    } else {
-      // Glide: pan one canvas-width, dipping scale slightly; blur follows speed.
-      const dip = 1 - 0.07 * Math.sin(Math.PI * p)
-      const blur = 26 * 4 * p * (1 - p)
+      body = <g><g opacity={1 - e}>{from}</g><g opacity={e}>{to}</g></g>
+    } else if (en.kind === 'morph') {
+      // One widget becomes the next: shared rect interpolates, both layers ride the same zoom.
+      const { from: fr, to: tr } = en
+      const k = tr.w / fr.w
+      const cx = lerp(fr.x + fr.w / 2, tr.x + tr.w / 2, e), cy = lerp(fr.y + fr.h / 2, tr.y + tr.h / 2, e)
+      const outK = lerp(1, k, e), inK = lerp(1 / k, 1, e)
+      const rr = { x: lerp(fr.x, tr.x, e), y: lerp(fr.y, tr.y, e), w: lerp(fr.w, tr.w, e), h: lerp(fr.h, tr.h, e) }
+      zoom = inK
       body = (
         <g>
-          <filter id="mblur" x={-200} y={0} width={W + 400} height={H} filterUnits="userSpaceOnUse">
-            <feGaussianBlur stdDeviation={`${blur.toFixed(2)} 0`} />
-          </filter>
-          <g transform={`translate(960 540) scale(${dip}) translate(-960 -540)`} filter={blur > 0.5 ? 'url(#mblur)' : undefined}>
-            <g transform={`translate(${-PAN * e} 0)`}>{from}</g>
-            <g transform={`translate(${PAN * (1 - e)} 0)`}>{body}</g>
+          <g opacity={1 - pr(e, 0.05, 0.4)} transform={`translate(${cx} ${cy}) scale(${outK}) translate(${-(fr.x + fr.w / 2)} ${-(fr.y + fr.h / 2)})`}>{from}</g>
+          <rect x={rr.x} y={rr.y} width={rr.w} height={rr.h} rx={lerp(en.rx[0], en.rx[1], e)} fill={en.fill} opacity={en.open ? Math.min(1, 2.2 * Math.sin(Math.PI * p)) : 1} />
+          {!en.open && (
+            <clipPath id="morphClip"><rect x={rr.x} y={rr.y} width={rr.w} height={rr.h} rx={lerp(en.rx[0], en.rx[1], e)} /></clipPath>
+          )}
+          <g clipPath={en.open ? undefined : 'url(#morphClip)'}>
+            <g opacity={en.open ? pr(e, 0.15, 0.55) : pr(e, 0.05, 0.35)} transform={`translate(${cx} ${cy}) scale(${inK}) translate(${-(tr.x + tr.w / 2)} ${-(tr.y + tr.h / 2)})`}>{to}</g>
           </g>
-          {S.enter === 'chapter' && <Stroke p={p} />}
+        </g>
+      )
+    } else if (en.kind === 'dive') {
+      const [x, y] = en.at
+      zoom = lerp(1.5, 1, e)
+      body = (
+        <g>
+          <g opacity={1 - pr(e, 0.1, 0.5)} transform={around(x, y, lerp(1, 3.4, eIn(p)))}>{from}</g>
+          <g opacity={pr(e, 0.35, 0.85)} transform={around(960, 540, lerp(0.9, 1, e))}>{to}</g>
+        </g>
+      )
+    } else if (en.kind === 'depth') {
+      zoom = lerp(1.1, 1, e)
+      body = (
+        <g>
+          <g opacity={1 - pr(e, 0, 0.4)} transform={around(960, 540, lerp(1, 0.82, e))}>{from}</g>
+          <g opacity={pr(e, 0.3, 0.75)} transform={around(960, 540, lerp(1.16, 1, e))}>{to}</g>
+        </g>
+      )
+    } else if (en.kind === 'shrink') {
+      const [x, y] = en.at
+      const q = eIn(pr(p, 0, 0.75))
+      zoom = lerp(0.85, 1, e)
+      body = (
+        <g>
+          <g opacity={1 - pr(p, 0.55, 0.8)} transform={`translate(${lerp(960, x, q)} ${lerp(540, y, q)}) scale(${lerp(1, 0.03, q)}) translate(-960 -540)`}>{from}</g>
+          <g opacity={pr(e, 0.55, 1)} transform={around(960, 540, lerp(0.94, 1, e))}>{to}</g>
         </g>
       )
     }
+    if (S.ripple && !calm) body = <g>{body}<Ripple p={p} at={S.ripple} /></g>
   }
   return (
     <g>
-      <Canvas offset={cam * 0.35} />
+      <Canvas zoom={zoom} />
       {body}
       <Overlay t={t} />
     </g>
