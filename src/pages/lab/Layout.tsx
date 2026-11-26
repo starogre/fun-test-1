@@ -83,8 +83,8 @@ function SplitView() {
             {a ? (
               <motion.div key={a.id} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} transition={spring.snappy} className="px-5 py-4 @tablet:px-8 @tablet:py-6">
                 <IconButton icon="arrowLeft" label="Back to queue" className="-ml-3 mb-2 @tablet:hidden" onClick={() => setSel(null)} />
-                <SeverityTag severity={a.severity} />
-                <h1 className="mt-2 text-step-3">{a.title}</h1>
+                <h1 className="text-step-3">{a.title}</h1>
+                <div className="mt-2"><SeverityTag severity={a.severity} /></div>
                 <div className="mt-6 flex gap-3">
                   <Octopus size={30} animate={false} />
                   <p className="measure">{a.ink}</p>
@@ -129,7 +129,6 @@ export function LayoutPage() {
   return (
     <LabPage
       title="Layout"
-      lede="Shells respond to their container. Pick a width and tap around."
       variants={[
         {
           id: 'fold', label: 'Fold',

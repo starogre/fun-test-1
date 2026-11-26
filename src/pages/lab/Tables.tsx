@@ -6,7 +6,6 @@ export function TablesPage() {
   return (
     <LabPage
       title="Lists & tables"
-      lede="Search, chips, facets, saved views, sorting, columns, bulk actions. Shrink the frame to watch it reflow."
       variants={[
         {
           id: 'cards', label: 'Cards',

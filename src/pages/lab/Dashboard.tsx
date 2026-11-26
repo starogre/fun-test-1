@@ -6,7 +6,7 @@ export function DashboardPage() {
   return (
     <LabPage
       title="Dashboard"
-      lede="1 → 2 → 4 columns by container width. Tap Arrange to drag cards, or use the arrows."
+      lede="Tap Arrange to move cards."
       variants={[
         {
           id: 'ink', label: 'Ink',

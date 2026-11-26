@@ -77,7 +77,27 @@ export function Segmented<T extends string>({
 }) {
   const id = useId()
   const refs = useRef<(HTMLButtonElement | null)[]>([])
+  const box = useRef<HTMLDivElement>(null)
+  const [edge, setEdge] = useState({ l: false, r: false })
   const idx = options.findIndex((o) => o.value === value)
+  // Fade the edge that has more tabs behind it; keep the active tab in view.
+  const measureEdge = useCallback(() => {
+    const el = box.current
+    if (el) setEdge({ l: el.scrollLeft > 2, r: el.scrollLeft + el.clientWidth < el.scrollWidth - 2 })
+  }, [])
+  useLayoutEffect(() => {
+    measureEdge()
+    const el = box.current
+    if (!el) return
+    const ro = new ResizeObserver(measureEdge)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [measureEdge])
+  useEffect(() => {
+    const b = refs.current[idx], el = box.current
+    if (b && el && el.scrollWidth > el.clientWidth) el.scrollTo({ left: b.offsetLeft - el.clientWidth / 2 + b.offsetWidth / 2, behavior: 'smooth' })
+  }, [idx])
+  const mask = edge.l || edge.r ? `linear-gradient(to right, ${edge.l ? 'transparent, black 28px' : 'black'}, ${edge.r ? 'black calc(100% - 28px), transparent' : 'black'})` : undefined
   const onKey = (e: KeyboardEvent) => {
     const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
     if (!d) return
@@ -91,7 +111,10 @@ export function Segmented<T extends string>({
       role={as === 'tabs' ? 'tablist' : 'radiogroup'}
       aria-label={label}
       onKeyDown={onKey}
-      className={cx('no-scrollbar inline-flex max-w-full gap-0.5 overflow-x-auto rounded-blob bg-sunken p-1', className)}
+      ref={box}
+      onScroll={measureEdge}
+      style={{ maskImage: mask, WebkitMaskImage: mask }}
+      className={cx('no-scrollbar relative inline-flex max-w-full gap-0.5 overflow-x-auto rounded-blob bg-sunken p-1', className)}
     >
       {options.map((o, i) => {
         const on = o.value === value

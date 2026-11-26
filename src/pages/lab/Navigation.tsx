@@ -36,7 +36,7 @@ function Treatments() {
   const [ind, setInd] = useState<'blob' | 'ink' | 'bar'>('blob')
   return (
     <>
-      <Segmented size="sm" as="radio" label="Active state" value={ind} onChange={setInd} options={[{ value: 'blob', label: 'Soft blob' }, { value: 'ink', label: 'Ink fill' }, { value: 'bar', label: 'Bar' }]} className="mb-4" />
+      <Segmented size="sm" as="radio" label="Active state" value={ind} onChange={setInd} options={[{ value: 'blob', label: 'Soft blob' }, { value: 'ink', label: 'Ink fill' }, { value: 'bar', label: 'Dot' }]} className="mb-4" />
       <Frame height={700} initial={1024} key={ind}>
         <NavDemo indicator={ind} />
       </Frame>
@@ -59,19 +59,7 @@ function PaletteDemo() {
           <Kbd>⌘K</Kbd>
         </span>
       </button>
-      <ul className="grid content-start gap-3 text-step-0">
-        {[
-          ['Jump', 'Pages and alerts by name or ID'],
-          ['Do', 'Theme, density, motion'],
-          ['Ask', 'Type a question, Ink answers inline'],
-        ].map(([k, v]) => (
-          <li key={k} className="flex gap-4 border-b border-line pb-3">
-            <span className="w-14 shrink-0 font-[620]">{k}</span>
-            <span className="text-fg-2">{v}</span>
-          </li>
-        ))}
-        <li className="text-step-n1 text-fg-3">Try “public bucket” or “how are we this week”.</li>
-      </ul>
+      <p className="self-center text-step-1 text-fg-2">Try “public bucket”.</p>
     </div>
   )
 }
@@ -113,7 +101,7 @@ export function NavigationPage() {
           render: () => (
             <>
               <Treatments />
-              <Note use="Soft blob is the Ink default. Ink fill for dense sidebars where scanning matters. Bar for Sonar." cost="Ink fill is loud; with nested items it competes with the page title." />
+              <Note use="Soft blob is the Ink default. Ink fill for dense sidebars where scanning matters. Dot when the label itself must stay unboxed." cost="Ink fill is loud; with nested items it competes with the page title." />
             </>
           ),
         },

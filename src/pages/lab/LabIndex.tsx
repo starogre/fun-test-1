@@ -31,13 +31,7 @@ export function LabIndex() {
             className="border-b border-line"
           >
             <Link to={t.to} className="group flex min-h-20 items-center gap-4 py-4 sm:gap-6">
-              <span className="grid size-12 shrink-0 place-items-center rounded-blob bg-sunken text-fg-2 transition-[border-radius,background-color] duration-300 group-hover:rounded-[58%_42%_47%_53%/45%_55%_45%_55%] group-hover:bg-inverse group-hover:text-on-inverse">
-                <Icon name={t.icon} size={22} />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-step-2 font-[640] leading-tight">{t.title}</span>
-                <span className="block text-step-n1 text-fg-3">{t.line}</span>
-              </span>
+              <span className="min-w-0 flex-1 font-display text-step-3 font-[640] leading-tight tracking-tight transition-transform duration-300 group-hover:translate-x-1">{t.title}</span>
               <Icon name="chevronRight" size={20} className="shrink-0 text-fg-3 transition-transform group-hover:translate-x-1 group-hover:text-fg" />
             </Link>
           </motion.li>

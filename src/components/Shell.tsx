@@ -200,7 +200,7 @@ function SideItem({ item, active, activeChild, onGo, forceLabel, indicator }: { 
           />
         )}
         {active && indicator === 'bar' && (
-          <motion.span layoutId="side-ind" transition={spring.squish} className="absolute inset-x-3 bottom-1 h-[3px] rounded-full bg-fg @desk:inset-x-auto @desk:inset-y-2.5 @desk:bottom-auto @desk:left-0 @desk:h-auto @desk:w-[3px]" />
+          <motion.span layoutId="side-ind" transition={spring.squish} className="absolute left-1/2 top-1.5 size-1.5 -translate-x-1/2 rounded-full bg-fg @desk:left-auto @desk:right-3 @desk:top-1/2 @desk:-translate-y-1/2 @desk:translate-x-0" />
         )}
         <Icon name={item.icon} size={20} className="relative shrink-0" />
         <span className={cx('relative', forceLabel ? '' : 'leading-none @desk:leading-normal')}>{item.label}</span>

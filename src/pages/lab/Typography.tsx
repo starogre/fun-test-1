@@ -18,11 +18,11 @@ function Specimen({ density }: { density: Density }) {
   const compact = density === 'compact'
   return (
     <article className="h-full overflow-hidden px-[5cqi] py-[6cqi]">
-      <div className="flex items-center gap-3 text-step-n1 text-fg-3">
+      <h1 className="measure text-step-4">Bucket halyard-invoices-archive made public</h1>
+      <div className="mt-2 flex items-center gap-3 text-step-n1 text-fg-3">
         <SeverityTag severity="critical" />
-        <span>ALR-4819 · prod-payments</span>
+        <span>prod-payments</span>
       </div>
-      <h1 className="measure mt-3 text-step-4">Bucket halyard-invoices-archive made public</h1>
       <p className={`measure text-step-1 text-fg-2 ${compact ? 'mt-2' : 'mt-4'}`}>
         A CI role changed the ACL at 13:31. 3.1 GB of invoices were readable by anyone for 22 minutes.
       </p>
@@ -123,7 +123,6 @@ export function TypographyPage() {
   return (
     <LabPage
       title="Typography"
-      lede="One clamp() per step, sized by the container. Each frame below is a real container at that width."
       variants={[
         {
           id: 'steady', label: 'Steady',

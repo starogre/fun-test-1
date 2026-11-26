@@ -177,8 +177,8 @@ function Sticky() {
           </div>
         </div>
         <div className="px-5 pb-16 @tablet:px-10">
-          <SeverityTag severity={a.severity} />
-          <h1 className="mt-2 max-w-[22ch] text-step-4">{a.title}</h1>
+          <h1 className="max-w-[22ch] text-step-4">{a.title}</h1>
+          <div className="mt-2"><SeverityTag severity={a.severity} /></div>
           <div className="mt-5 flex flex-wrap gap-2">
             <Button variant="primary">Revoke sessions</Button>
             <Button>Assign to me</Button>
@@ -188,9 +188,9 @@ function Sticky() {
             <p className="measure">{a.ink}</p>
           </div>
           <h2 className="mt-10 text-step-1">Timeline</h2>
-          <ol className="mt-3 border-l border-line pl-5">
+          <ol className="mt-3">
             {['13:02 Password changed from Rotterdam office', '13:05 Token refresh from Rotterdam', '13:09 Sign-in from Lagos with pre-change token', '13:09 Mail rule created: forward to external', '13:11 Ink flagged impossible travel', '13:12 Priya Raman assigned', '13:15 Ink drafted session revocation', '13:17 Waiting for approval'].map((t) => (
-              <li key={t} className="py-3 text-step-n1"><span className="tnum font-[600]">{t.slice(0, 5)}</span> <span className="text-fg-2">{t.slice(6)}</span></li>
+              <li key={t} className="flex gap-4 border-b border-line py-3 text-step-n1 last:border-0"><span className="tnum w-12 shrink-0 font-[600]">{t.slice(0, 5)}</span><span className="text-fg-2">{t.slice(6)}</span></li>
             ))}
           </ol>
         </div>

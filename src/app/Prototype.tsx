@@ -67,7 +67,7 @@ export function Prototype() {
 export function OverviewScreen() {
   return (
     <>
-      <DashboardGrid title="Good afternoon, Maya" />
+      <DashboardGrid />
       <div className="px-4 pb-10 @tablet:px-6">
         <Link to="/lab" className="inline-flex h-11 items-center gap-1.5 text-step-n1 text-fg-3 hover:text-fg">
           Design lab <Icon name="chevronRight" size={16} />
@@ -141,12 +141,12 @@ export function AlertDetailScreen() {
       </div>
 
       <div className="mx-auto max-w-3xl px-5 @tablet:px-8">
+        <h1 className="mt-2 text-step-4">{a.title}</h1>
         <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
           <SeverityTag severity={a.severity} />
           <StatusText status={a.status} />
-          <span className="text-step-n1 text-fg-3">{a.age} ago · {a.source}</span>
+          <span className="text-step-n1 text-fg-3">{a.age} ago</span>
         </div>
-        <h1 className="mt-2 text-step-4">{a.title}</h1>
         <div ref={sentinel} />
 
         <section aria-label="Ink’s read" className="mt-8 rounded-xl bg-surface p-5 shadow-1 ring-1 ring-line">

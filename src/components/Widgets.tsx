@@ -10,7 +10,7 @@ import { Avatar, Button, IconButton, Segmented, Sparkline, cx } from './ui'
 /* -------------------------------------------------------------- card shell */
 export function Card({ title, action, children, className }: { title?: string; action?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section aria-label={title} className={cx('@container flex h-full min-w-0 flex-col rounded-xl bg-surface p-4 shadow-1 ring-1 ring-line @tablet:p-5', className)}>
+    <section aria-label={title} className={cx('@container flex h-full min-w-0 flex-col rounded-xl bg-surface p-4 ring-1 ring-line @tablet:p-5', className)}>
       {(title || action) && (
         <header className="mb-3 flex min-h-8 items-center justify-between gap-2">
           {title && <h2 className="text-step-0 font-[620]">{title}</h2>}
@@ -29,17 +29,16 @@ export function Kpi({ k }: { k: keyof typeof metrics }) {
   const better = k === 'triaged' ? m.delta > 0 : m.delta < 0
   return (
     <Card>
-      <div className="text-step-n1 text-fg-2">{m.label}</div>
-      <div className="mt-1 flex flex-wrap items-end justify-between gap-x-3 gap-y-2">
+      <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-2">
         <div className="tnum font-display text-step-4 font-[650] leading-none tracking-tight">{m.value}</div>
         <span className="text-fg"><Sparkline data={m.series} width={96} height={34} label={`${m.label}, last 12 weeks`} /></span>
       </div>
-      <div className="mt-3 flex items-center gap-1.5 text-step-n1">
-        <span className={cx('inline-flex items-center gap-0.5 font-[600]', better ? 'text-fg' : 'text-fg-2')}>
+      <div className="mt-2 flex items-center justify-between gap-2 text-step-n1">
+        <span className="text-fg-2">{m.label}</span>
+        <span className={cx('inline-flex items-center gap-0.5 font-[600]', better ? 'text-fg' : 'text-fg-2')} title="vs last month">
           <Icon name={m.delta < 0 ? 'arrowDown' : 'arrowUp'} size={14} />
-          {Math.abs(m.delta)}%
+          {Math.abs(m.delta)}%<span className="sr-only"> vs last month</span>
         </span>
-        <span className="text-fg-3">vs last month</span>
       </div>
     </Card>
   )
@@ -170,7 +169,7 @@ export function Goals() {
           <li key={g.id}>
             <div className="flex items-baseline justify-between gap-3 text-step-n1">
               <span className="font-[580]">{g.label}</span>
-              <span className="tnum text-fg-2"><span className="font-[650] text-fg">{g.value}%</span> / {g.target}</span>
+              <span className="tnum shrink-0 whitespace-nowrap text-fg-2"><span className="font-[650] text-fg">{g.value}%</span> / {g.target}</span>
             </div>
             <div className="relative mt-2 h-2.5 rounded-full bg-sunken" role="progressbar" aria-valuenow={g.value} aria-valuemin={0} aria-valuemax={100} aria-label={g.label}>
               <motion.div
@@ -291,7 +290,7 @@ export function DashboardGrid({ initial = defaultOrder, editable = true, title =
         )}
       </div>
       <LayoutGroup>
-        <ul ref={gridRef} className="grid grid-flow-dense grid-cols-1 gap-3 @tablet:grid-cols-2 @tablet:gap-4 @desk:grid-cols-4">
+        <ul ref={gridRef} className="grid grid-flow-dense grid-cols-1 items-start gap-3 @tablet:grid-cols-2 @tablet:gap-4 @desk:grid-cols-4">
           {order.map((id) => (
             <motion.li
               key={id}

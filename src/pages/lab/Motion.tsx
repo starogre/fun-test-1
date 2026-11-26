@@ -356,7 +356,6 @@ export function MotionPage() {
   return (
     <LabPage
       title="Motion"
-      lede="Springs for things you touch, tweens for things that appear. Reduced motion keeps fades, drops movement."
       aside={<ReduceToggle />}
       variants={[
         { id: 'tokens', label: 'Tokens', render: () => <><Tokens /><Note use="Every transition picks from these. No one-off durations." cost="Springs have no fixed duration; QA has to judge by feel." /></> },
