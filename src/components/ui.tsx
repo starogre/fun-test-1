@@ -16,7 +16,7 @@ type BtnVariant = 'primary' | 'secondary' | 'ghost' | 'quiet'
 const btnBase =
   'inline-flex select-none items-center justify-center gap-2 whitespace-nowrap font-[560] transition-[background-color,color,box-shadow,border-color] duration-150 disabled:opacity-45'
 const btnVariant: Record<BtnVariant, string> = {
-  primary: 'bg-inverse text-on-inverse hover:opacity-90',
+  primary: 'bg-primary text-on-primary hover:opacity-90',
   secondary: 'bg-surface text-fg shadow-1 ring-1 ring-line hover:ring-line-strong',
   ghost: 'text-fg hover:bg-sunken',
   quiet: 'text-fg-2 hover:text-fg hover:bg-sunken',
@@ -180,7 +180,7 @@ export function Chip({
 export function Avatar({ user, size = 28, ink }: { user?: User; size?: number; ink?: boolean }) {
   if (ink)
     return (
-      <span className="inline-grid shrink-0 place-items-center rounded-full bg-sunken" style={{ width: size, height: size }}>
+      <span className="inline-grid shrink-0 place-items-center rounded-full bg-secondary-soft" style={{ width: size, height: size }}>
         <Octopus size={size * 0.86} animate={false} title="Ink" />
       </span>
     )
@@ -269,7 +269,7 @@ export function Checkbox({ checked, indeterminate, onChange, label }: { checked:
       <span
         className={cx(
           'grid size-[18px] place-items-center rounded-[6px] ring-[1.5px] transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--c-focus)]',
-          checked || indeterminate ? 'bg-inverse text-on-inverse ring-inverse' : 'bg-surface ring-line-strong',
+          checked || indeterminate ? 'bg-primary text-on-primary ring-primary' : 'bg-surface ring-line-strong',
         )}
       >
         {checked && <Icon name="check" size={13} strokeWidth={3} />}
@@ -338,7 +338,7 @@ export function Menu({
                 className="flex h-10 w-full items-center gap-2.5 rounded-md px-2.5 text-left text-step-n1 text-fg outline-none hover:bg-sunken focus:bg-sunken"
               >
                 {it.checked !== undefined && (
-                  <span className={cx('grid size-4 place-items-center rounded-[5px] ring-[1.5px]', it.checked ? 'bg-inverse text-on-inverse ring-inverse' : 'ring-line-strong')}>
+                  <span className={cx('grid size-4 place-items-center rounded-[5px] ring-[1.5px]', it.checked ? 'bg-primary text-on-primary ring-primary' : 'ring-line-strong')}>
                     {it.checked && <Icon name="check" size={11} strokeWidth={3} />}
                   </span>
                 )}

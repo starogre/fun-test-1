@@ -149,12 +149,12 @@ export function AlertDetailScreen() {
         </div>
         <div ref={sentinel} />
 
-        <section aria-label="Ink’s read" className="mt-8 rounded-xl bg-surface p-5 shadow-1 ring-1 ring-line">
+        <section aria-label="Ink’s read" className="mt-8 rounded-xl bg-secondary-soft p-5">
           <div className="flex gap-3">
             <Octopus size={40} />
             <div className="min-w-0">
               <p className="text-step-1 leading-snug">{a.ink}</p>
-              <p className="mt-2 text-step-n1 text-fg-3">{a.confidence}% sure</p>
+              <p className="mt-2 text-step-n1 font-[600] text-secondary">{a.confidence}% sure</p>
             </div>
           </div>
           {a.actions.length > 0 && (
@@ -169,7 +169,7 @@ export function AlertDetailScreen() {
                   onClick={() => run(act)}
                   className={cx(
                     'inline-flex h-11 items-center gap-2 rounded-blob px-4 text-step-n1 font-[580] disabled:cursor-default',
-                    approved[act] ? 'bg-sunken text-fg-2' : i === 0 ? 'bg-inverse text-on-inverse' : 'ring-1 ring-line hover:bg-sunken',
+                    approved[act] ? 'bg-sunken text-fg-2' : i === 0 ? 'bg-primary text-on-primary' : 'ring-1 ring-line hover:bg-sunken',
                   )}
                 >
                   {approved[act] && <Icon name="check" size={16} />}

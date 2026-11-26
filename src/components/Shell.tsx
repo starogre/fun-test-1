@@ -152,7 +152,7 @@ export function Shell({ layout = 'sidebar', mobileNav = 'tabs', nav = primaryNav
                       >
                         <span className="relative grid h-8 w-14 place-items-center">
                           {on && <motion.span layoutId="tab-ind" transition={spring.squish} className="absolute inset-0 rounded-blob bg-sunken ring-1 ring-line" />}
-                          <Icon name={it.icon} size={21} className="relative" />
+                          <Icon name={it.icon} size={21} className={cx('relative', on && 'text-primary')} />
                           {it.badge ? <span className="tnum absolute -right-0.5 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-inverse px-1 text-[10px] text-on-inverse">{it.badge}</span> : null}
                         </span>
                         {it.label}
@@ -202,7 +202,7 @@ function SideItem({ item, active, activeChild, onGo, forceLabel, indicator }: { 
         {active && indicator === 'bar' && (
           <motion.span layoutId="side-ind" transition={spring.squish} className="absolute left-1/2 top-1.5 size-1.5 -translate-x-1/2 rounded-full bg-fg @desk:left-auto @desk:right-3 @desk:top-1/2 @desk:-translate-y-1/2 @desk:translate-x-0" />
         )}
-        <Icon name={item.icon} size={20} className="relative shrink-0" />
+        <Icon name={item.icon} size={20} className={cx('relative shrink-0', active && indicator !== 'ink' && 'text-primary')} />
         <span className={cx('relative', forceLabel ? '' : 'leading-none @desk:leading-normal')}>{item.label}</span>
         {item.badge ? <span className={cx('tnum relative ml-auto text-step-n1', active && indicator === 'ink' ? 'opacity-70' : 'text-fg-3', forceLabel ? '' : 'hidden @desk:inline')}>{item.badge}</span> : null}
       </motion.button>

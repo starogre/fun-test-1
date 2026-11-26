@@ -365,7 +365,7 @@ function FacetGroup({ title, items, onToggle }: { title: string; items: { v: str
       {items.map((it) => (
         <label key={it.v} className="flex h-10 cursor-pointer items-center gap-2.5 rounded-md text-step-n1">
           <input type="checkbox" checked={it.on} onChange={() => onToggle(it.v)} className="peer sr-only" />
-          <span className={cx('grid size-[18px] shrink-0 place-items-center rounded-[6px] ring-[1.5px] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--c-focus)]', it.on ? 'bg-inverse text-on-inverse ring-inverse' : 'ring-line-strong')}>
+          <span className={cx('grid size-[18px] shrink-0 place-items-center rounded-[6px] ring-[1.5px] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--c-focus)]', it.on ? 'bg-primary text-on-primary ring-primary' : 'ring-line-strong')}>
             {it.on && <Icon name="check" size={12} strokeWidth={3} />}
           </span>
           <span className={cx('flex-1 truncate', it.on ? 'text-fg' : 'text-fg-2')}>{it.label}</span>

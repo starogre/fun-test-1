@@ -16,6 +16,12 @@
   --color-inverse: var(--c-inverse);
   --color-on-inverse: var(--c-on-inverse);
   --color-scrim: var(--c-scrim);
+  --color-primary: var(--c-primary);
+  --color-on-primary: var(--c-on-primary);
+  --color-primary-soft: var(--c-primary-soft);
+  --color-secondary: var(--c-secondary);
+  --color-on-secondary: var(--c-on-secondary);
+  --color-secondary-soft: var(--c-secondary-soft);
   --color-magenta: var(--c-magenta);
   --color-lavender: var(--c-lavender);
 

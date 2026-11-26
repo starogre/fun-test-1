@@ -144,7 +144,7 @@ function Palette({ onClose }: { onClose: () => void }) {
             </p>
             {typed >= answer.text.length && (
               <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="mt-5 flex flex-wrap gap-2">
-                <button onClick={go('/alerts')} className="h-10 rounded-blob bg-inverse px-4 text-step-n1 font-[560] text-on-inverse">Open queue</button>
+                <button onClick={go('/alerts')} className="h-10 rounded-blob bg-primary px-4 text-step-n1 font-[560] text-on-primary">Open queue</button>
                 <button onClick={() => setAnswer(null)} className="h-10 rounded-blob px-4 text-step-n1 font-[560] ring-1 ring-line hover:bg-sunken">Ask something else</button>
               </motion.div>
             )}

@@ -24,7 +24,15 @@ export const color = {
     onInverse: '#f6f6f5',
     scrim: 'rgb(10 10 10 / 0.36)',
     focus: '#111111',
-    // Brand — reserved for the octopus / Ink's presence. Never used for text.
+    // Primary = actions you take (approve, revoke, save). AA with white text.
+    primary: '#c2127a',
+    onPrimary: '#ffffff',
+    primarySoft: '#fbe6f2',
+    // Secondary = Ink is speaking (AI reads, confidence, suggestions). AA as text on surface.
+    secondary: '#6b4fd8',
+    onSecondary: '#ffffff',
+    secondarySoft: '#f0ecfd',
+    // Octopus gradient only.
     magenta: '#d4168c',
     lavender: '#b9a5f2',
   },
@@ -42,6 +50,12 @@ export const color = {
     onInverse: '#111111',
     scrim: 'rgb(0 0 0 / 0.6)',
     focus: '#f2f2f1',
+    primary: '#ff4db0',
+    onPrimary: '#16000c',
+    primarySoft: '#3a1028',
+    secondary: '#c7b8ff',
+    onSecondary: '#120c28',
+    secondarySoft: '#1f1a33',
     magenta: '#ff3aa8',
     lavender: '#c7b8ff',
   },

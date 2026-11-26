@@ -20,7 +20,7 @@ function ReduceToggle() {
       className="flex h-11 items-center gap-3 rounded-blob px-3 text-step-n1 font-[560] ring-1 ring-line hover:ring-line-strong"
     >
       Reduce motion
-      <span className={cx('relative h-6 w-10 rounded-full transition-colors', calm ? 'bg-inverse' : 'bg-line-strong')}>
+      <span className={cx('relative h-6 w-10 rounded-full transition-colors', calm ? 'bg-primary' : 'bg-line-strong')}>
         <motion.span layout transition={spring.squish} className={cx('absolute top-1 size-4 rounded-full bg-surface', calm ? 'right-1' : 'left-1')} />
       </span>
     </button>
@@ -70,7 +70,7 @@ function StateSet({ feel }: { feel: 'squish' | 'crisp' }) {
     <div data-direction={feel === 'crisp' ? 'sonar' : 'ink'} className="rounded-xl bg-surface p-5 ring-1 ring-line">
       <h3 className="text-step-1">{feel === 'squish' ? 'Squish' : 'Crisp'}</h3>
       <div className="mt-4 flex flex-wrap items-center gap-3">
-        <motion.button whileHover={{ y: -1 }} whileTap={{ scale: feel === 'squish' ? 0.92 : 0.97 }} transition={t} className="h-11 rounded-lg bg-inverse px-4 font-[560] text-on-inverse">
+        <motion.button whileHover={{ y: -1 }} whileTap={{ scale: feel === 'squish' ? 0.92 : 0.97 }} transition={t} className="h-11 rounded-lg bg-primary px-4 font-[560] text-on-primary">
           Approve fix
         </motion.button>
         <motion.button whileTap={{ scale: feel === 'squish' ? 0.92 : 0.97 }} transition={t} className="h-11 rounded-lg bg-surface px-4 font-[560] shadow-1 ring-1 ring-line hover:ring-line-strong">
@@ -86,7 +86,7 @@ function StateSet({ feel }: { feel: 'squish' | 'crisp' }) {
         >
           <Icon name="bolt" size={18} />
         </motion.button>
-        <button role="switch" aria-checked={on} aria-label="Auto-contain" onClick={() => setOn((o) => !o)} className={cx('relative h-8 w-14 rounded-full transition-colors', on ? 'bg-inverse' : 'bg-line-strong')}>
+        <button role="switch" aria-checked={on} aria-label="Auto-contain" onClick={() => setOn((o) => !o)} className={cx('relative h-8 w-14 rounded-full transition-colors', on ? 'bg-primary' : 'bg-line-strong')}>
           <motion.span
             layout
             transition={t}
@@ -317,7 +317,7 @@ function Optimistic() {
     <div>
       <button role="switch" aria-checked={fail} onClick={() => setFail((f) => !f)} className="flex h-11 items-center gap-3 rounded-blob px-3 text-step-n1 font-[560] ring-1 ring-line">
         Next request fails
-        <span className={cx('relative h-6 w-10 rounded-full transition-colors', fail ? 'bg-inverse' : 'bg-line-strong')}>
+        <span className={cx('relative h-6 w-10 rounded-full transition-colors', fail ? 'bg-primary' : 'bg-line-strong')}>
           <motion.span layout transition={spring.squish} className={cx('absolute top-1 size-4 rounded-full bg-surface', fail ? 'right-1' : 'left-1')} />
         </span>
       </button>
@@ -336,7 +336,7 @@ function Optimistic() {
                 transition={spring.squish}
                 onClick={() => !done && approve(a)}
                 aria-pressed={done}
-                className={cx('inline-flex h-11 items-center justify-center gap-2 rounded-blob px-4 text-step-n1 font-[580]', done ? 'bg-sunken text-fg-2' : 'bg-inverse text-on-inverse')}
+                className={cx('inline-flex h-11 items-center justify-center gap-2 rounded-blob px-4 text-step-n1 font-[580]', done ? 'bg-sunken text-fg-2' : 'bg-primary text-on-primary')}
               >
                 <AnimatePresence mode="popLayout" initial={false}>
                   <motion.span key={String(done)} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} className="inline-flex items-center gap-2">

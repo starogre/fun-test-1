@@ -176,7 +176,7 @@ export function Goals() {
                 initial={calm ? false : { width: 0 }}
                 animate={{ width: `${g.value}%` }}
                 transition={{ duration: 0.9, ease: ease.ink }}
-                className="h-full rounded-full bg-fg"
+                className="h-full rounded-full bg-primary"
               />
               <span className="absolute -top-1 h-4.5 w-[2px] rounded-full bg-fg-3" style={{ left: `calc(${g.target}% - 1px)` }} aria-hidden />
             </div>
@@ -191,7 +191,7 @@ export function Goals() {
 /* ---------------------------------------------------------- Ink briefing */
 export function Briefing() {
   return (
-    <Card className="justify-between">
+    <Card className="justify-between bg-secondary-soft ring-0">
       <div className="flex gap-3">
         <Octopus size={44} />
         <p className="text-step-1 leading-snug">Two criticals need a human. I handled the other 41 overnight.</p>

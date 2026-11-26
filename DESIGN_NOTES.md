@@ -36,14 +36,18 @@ chrome. Reads like a report.
 Tide for long-form reading. The three share color, motion and spacing *tokens*,
 only radius, font and spacing unit change.
 
-Grayscale rules that make this work:
+Color rules that make this work (updated: primary + secondary added after review):
 - **Severity is shape, not hue.** Critical ◆ solid diamond, High ● solid dot,
   Medium ○ ring, Low dotted ring, always with a text label. Works for color-blind
   users and in print.
 - **Emphasis is fill weight.** Primary actions, selected chips and the bulk bar
   are inverse (black on light, white on dark). Everything else is outline or tone.
-- **The octopus is the only color.** If it is magenta, Ink did it or Ink is
-  talking. Nothing else gets to use the brand hues, so they never mean "warning".
+- **Two brand colors, two jobs.** *Primary* (magenta, `#c2127a` light /
+  `#ff4db0` dark) marks actions **you** take: primary buttons, checked boxes,
+  switches, the active nav icon, goal progress. *Secondary* (lavender, `#6b4fd8` /
+  `#c7b8ff`) marks **Ink speaking**: the briefing, Ink's read, confidence, Ink's
+  avatar. Everything else stays grayscale, so color always answers "who acts here?"
+  Neither is used for severity or warnings; those stay shape + label.
 
 ---
 
