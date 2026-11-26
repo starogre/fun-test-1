@@ -31,7 +31,7 @@ export const color = {
   dark: {
     bg: '#0b0b0b',
     surface: '#151515',
-    sunken: '#0f0f0f',
+    sunken: '#1f1f1f',
     raised: '#1d1d1d',
     line: '#262626',
     lineStrong: '#3a3a3a',
