@@ -47,6 +47,9 @@ export function LabLayout() {
           <div className="ml-auto flex items-center gap-1">
             <IconButton icon="search" label="Search or ask Ink (⌘K)" onClick={palette.open} />
             <PrefsControls />
+            <Link to="/reel" className="ml-1 hidden h-10 items-center rounded-blob px-3 text-step-n1 font-[560] text-fg-2 hover:bg-sunken hover:text-fg sm:flex">
+              Reel
+            </Link>
             <Link to="/" className="ml-1 hidden h-10 items-center rounded-blob bg-inverse px-4 text-step-n1 font-[560] text-on-inverse sm:flex">
               Prototype
             </Link>

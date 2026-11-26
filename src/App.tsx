@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { AlertDetailScreen, AlertsScreen, AssetsScreen, BillingScreen, OverviewScreen, Prototype } from './app/Prototype'
+import { ReelPage } from './reel/Reel'
 import { BreadcrumbsPage } from './pages/lab/Breadcrumbs'
 import { DashboardPage } from './pages/lab/Dashboard'
 import { LabIndex } from './pages/lab/LabIndex'
@@ -30,6 +31,7 @@ export function App() {
         <Route path="tables" element={<TablesPage />} />
         <Route path="dashboard" element={<DashboardPage />} />
       </Route>
+      <Route path="/reel" element={<ReelPage />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )

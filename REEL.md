@@ -39,7 +39,7 @@ everything else is picture.
 |---|---|---|---|
 | 1 | **Drop** | A single drop of ink falls on black, ripples, blooms into the octopus. "Meet Ink." | Hook: motion in the first second, brand in the first three. |
 | 2 | **Flood** | Alerts pour in; a counter races to "44 alerts since midnight". | The pain, without a word of explanation. |
-| 3 | **Triage** | An ink wave sweeps across, Ink riding it. Rows dim, strike through, collapse. Counter falls 44 → 2. "Ink closed 41. 2 need you." | The core promise in one image. |
+| 3 | **Triage** | An ink wave sweeps across, Ink riding it. Rows dim, strike through, collapse. Counter falls 43 → 2. "Ink closed 41. 2 need you." | The core promise in one image. |
 | 4 | **Morning** | Ink blooms open into the desktop overview. Camera visits the briefing, lifts the "Triaged by Ink" KPI out of the grid, rises the chart. "Your morning, already triaged." | Proof that the promise is measured. |
 | 5 | **Receipts** | Briefing card expands into the critical alert. Ink's read types out, confidence ring fills to 97%, a sign-in arc draws Rotterdam → Lagos. Cursor approves "Revoke all sessions"; an Undo toast appears. "Shows its work." / "Waits for your yes." | The Black Hat-specific beat: transparency and human control. Longest scene. |
 | 6 | **Ask** | ⌘K. "is the public bucket leaking?" Ink answers in plain words. "Just ask." | AI-first interaction, shown not told. |
@@ -105,7 +105,7 @@ us between places.
 | Time | Scene | In | Camera / key moments |
 |---|---|---|---|
 | 0.0 – 5.0 | 1 Drop | Black | Drop 0.4 · ripples 1.1 · bloom → octopus 2.0 · "Meet Ink." 2.6 |
-| 5.0 – 18.4 | 2–3 Flood & triage | Hard cut | Counter 0 → 44 · **ink wave** 10.4 with Ink riding · 44 → 2 · rows collapse · callout |
+| 5.0 – 18.4 | 2–3 Flood & triage | Hard cut | Counter 0 → 43 · **ink wave** 10.4 with Ink riding · 43 → 2 · rows collapse · callout |
 | 17.4 – 27.8 | 4 Morning | **Ink bloom** from the surviving critical row | Wide → briefing 1.7× → KPI cut-out → chart |
 | 27.4 – 39.0 | 5 Receipts | **Card expand** (crisp) | Ink's read 1.6× → ring → arc → approve → Undo |
 | 39.0 – 45.4 | 6 Ask | Cut to dimmed frame | ⌘K · typing · streamed answer |
@@ -117,7 +117,7 @@ us between places.
 - The receipts scene (5) is the money shot, so it gets the most time (11.6 s)
   and two headlines.
 - 13 s on flood + triage felt long on paper, but the counter turning around
-  (44 → 2) is the most screenshot-able moment in the reel. Kept, tightened the
+  (43 → 2) is the most screenshot-able moment in the reel. Kept, tightened the
   flood to 5.4 s.
 - Every headline stays on screen ≥ 2.5 s, long enough to read at a glance.
 - The loop point: end card fades to black, beat 1 starts on black. Seamless on a
@@ -142,4 +142,31 @@ us between places.
 
 ## Step 6 · Review of the rendered reel
 
-See the bottom of this file after the first render.
+Reviewed as a contact sheet of 22 frames at 1320px, then re-checked the fixes.
+
+### PMM critique of render 1 → fixes
+| Problem | Why it matters at the booth | Fix |
+|---|---|---|
+| Counter read "2 need you · Ink closed 42" (44 − 2) | Someone *will* do the math, and a security crowd will screenshot the mistake | Flood is 43 alerts: 41 closed by Ink, 2 for a human, matching the briefing card |
+| Drip transition looked like teeth (16 even drips with offset rims) | Read as a glitch, not ink; cheapens the brand moment | 9 uneven drips, a wobbly merged front, tighter rims |
+| Phone toast landed on the second button | Sloppy at exactly the moment we say "approve from anywhere" | Buttons moved up; toast sits in the free band above the tab bar |
+| Play button covered every frame during review | n/a for viewers | `#review-t=…` deep link for frame-by-frame review |
+
+### What works
+- **The turn at 0:11.** Ink riding the wave and the counter falling from 43 to 2 is
+  the clip people will film off the screen.
+- **Ink is the only color**, so every transition is a brand moment and every
+  product shot stays crisp and grayscale. Nothing else on the floor looks like it.
+- **Receipts before claims.** Confidence ring, sign-in arc, timeline, then a person
+  approves and gets an Undo. That's the answer to "what if the AI is wrong?"
+  before anyone asks it.
+- **Performance:** ~60 fps through every ink transition in iPhone 13 emulation.
+
+### Still open
+- **No sound.** Fine for the booth; the web version wants a 60s bed with a hit
+  on the wave (0:11) and the approve click (0:34).
+- **Placeholders to clear:** booth number (2417), the 4,750 km figure (illustrative), customer name.
+- **Cut-downs:** a 15 s social cut (wave → receipts → end card) and a 6 s bumper
+  (drop → octopus → wordmark) come straight off the same timeline.
+- Tested in Chromium only; check Safari before the show (SVG filters on masks
+  are the risk).
