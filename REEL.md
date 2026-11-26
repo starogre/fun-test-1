@@ -8,6 +8,47 @@ Each step below was drafted, then critiqued from the seat of a product marketing
 manager prepping for Black Hat, then revised. The critiques are kept so the
 reasoning is visible.
 
+## Revision 6 · day → night → dawn on the real product (current)
+
+**Feedback:** smoother, but bring back the dynamic motion of widgets going into the
+real desktop platform and the mobile UX; it should show real UI; less dead-center
+snapping; use ink or masks to switch light ↔ dark *at the right moments*.
+
+### Critique of v5 (motion-graphics animator + storytelling)
+| Problem | Why it hurts |
+|---|---|
+| Widgets float in a void | No sense of place: nobody can tell this is a desktop platform and a phone app. |
+| Dead-center for 35 s, no camera | The eye never travels; nothing to compose against; no thirds, no depth. |
+| Same beat length, same snap, every time | No rhythm, so no build and no climax. Everything is equally important, so nothing is. |
+| Pre-empt / Detect / Respond is a caption prefix | A list, not a story. There's no "when" and no stakes. |
+| Keep | Spring snapping, cursor-caused changes and instant content swaps. They become the *transitions inside the UI* instead of the whole show. |
+
+### Story: one day at Halyard, as a loop
+| Act | Theme | What moves |
+|---|---|---|
+| **Day · Pre-empt** | Light | Ink drop → Ink → "Scan for gaps" → spinner flies into Ink's avatar as **the desktop assembles around it** (establishing shot). Camera eases in; the **coverage widget lifts out of the grid** to the right third (camera drifts left, dashboard dims), becomes the close-up 78 → 95%, morphs into Ink's suggestion, *Disable*, then **flies back into its slot and lands** with a squash, now showing 95%. |
+| **Nightfall** | Light → dark | **Black ink blooms from Ink's avatar** with a thin lavender edge; the same dashboard is revealed in dark theme. "03:12 · Ink is on the night shift." |
+| **Night · Detect** | Dark | Cursor opens **Alerts inside the desktop**; camera pushes in; 43 alerts pour in; a lavender sweep with Ink riding closes 41. **The surviving row lifts out** to the left third and becomes Ink's read (97%, evidence chips snap in), then the sign-in map. |
+| **Night · Respond** | Dark | The map becomes a magenta **Revoke** pill; the desktop is pushed aside as **the phone springs in**; the pill **flies into the phone and lands as its button**; a thumb approves; toast with Undo. |
+| **Dawn** | Dark → light | **White ink blooms from the approved button**; the dashboard returns in light theme. "07:40 · everything handled." |
+| **Morning · Ask Ink** | Light | Cursor clicks the sidebar search; **Ask Ink unfolds out of the search box** into a chat; "what happened overnight?" → Ink answers in plain words. The chat collapses into Ink → *inkwell* → "Black Hat USA · Booth 2417" → gone; the loop restarts on the empty canvas. |
+
+### Motion rules
+- **Lift → transform → land.** A widget leaves its real slot, does its thing as a
+  close-up, and returns (or travels to the next device). The UI always shows where
+  it came from.
+- **Composition on thirds.** The hero sits on one third, its caption on the other;
+  the camera pans the desktop out of the way and dims it rather than hiding it.
+- **Two ink moments only:** nightfall (black) and dawn (white), each starting from
+  the thing that caused it: Ink's avatar and the approved button. Everything else is
+  a spring morph or a camera move.
+- **Captions belong to the UI:** under the window, aligned to its left edge, or
+  beside the hero.
+- **Rhythm:** a slow establishing shot, a fast alert flood, a held read, a quick
+  phone approval, a calm morning.
+
+**Still ~60 fps** in iPhone emulation, including the ink turns.
+
 ## Revision 5 · one object that morphs (current)
 
 **Feedback (with a reference clip):** it read as random light/dark switching; the

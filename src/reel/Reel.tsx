@@ -6,10 +6,10 @@ import { cx } from '../components/ui'
 import { useCalm } from '../design/prefs'
 import { spring } from '../design/tokens'
 import { Defs, H, LAV, MAG, W } from './kit'
-import { CHAPTERS, DURATION, MorphStage } from './morph'
+import { CHAPTERS, DURATION, StoryStage } from './story'
 
 /* ------------------------------------------------------------- timeline */
-// The reel is one morphing object; see morph.tsx.
+// Day → night → dawn on the real product; see story.tsx.
 export { DURATION }
 export const SCENES = CHAPTERS
 const sceneAt = (t: number) => {
@@ -17,7 +17,7 @@ const sceneAt = (t: number) => {
   SCENES.forEach((s, j) => { if (t >= s.start) i = j })
   return i
 }
-export const Stage = MorphStage
+export const Stage = StoryStage
 
 /* --------------------------------------------------------------- player */
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
