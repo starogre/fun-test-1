@@ -513,3 +513,19 @@ The overall timing is fixed to the music. Fixes are made *inside* existing beats
 ## Revision 15
 
 The 3D model gets a belly. When the arms flare in the fierce pose, the background showed through under the mouth between the front tentacle roots. A squashed bulb (magenta into the lavender underside) now drops out as the arms flare and tucks back into the head otherwise, so other poses are unchanged. The finale sprite sheet was re-rendered; timing is identical.
+
+## Revision 16 — caustics backdrop
+
+A faded PS2-era "Caustics" layer (picked from five variants: silk ribbons, anti-grav grid, ether,
+scope lines, caustics) now sits behind every card: light rippling on a seabed in perspective,
+filling the lower ~42% of the frame in magenta and lavender, and pulsing lightly on the 174 BPM kick.
+It is drawn as a 640×360 framebuffer with ordered dither, 5-bit alpha and faint field lines, then
+smeared up to 1080p, the way a PS2 put 480i on a TV.
+
+- `src/reel/backdrop.tsx`: one off-screen WebGL2 shader with the stage colour baked in, snapshotted
+  to a JPEG blob per frame and shown through an SVG `<image>` (a canvas in `<foreignObject>` is
+  mispositioned by WebKit on phones). One frame in flight per palette; without WebGL2 the stage
+  falls back to its plain colour.
+- `<Backdrop dark? opacity?>` replaces each scene's stage rect and its veil, so UI that fades out
+  fades into the water, and the end card keeps the water behind 3D Ink.
+- Runs on song time (`SongT` context from `StoryStage`), so the kick stays on the beat. No timing changed.

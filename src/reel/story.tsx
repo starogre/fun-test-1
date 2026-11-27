@@ -3,6 +3,7 @@ import { Icon } from '../components/Icon'
 import {
   Avatar, Blobs, Btn, Cursor, DARK, Glyph, LIGHT, Octo, Tx, btnW, bloomBlobs, camAt, camT, cl, eBack, eIn, eIO, eOut, inkEdge, kf, lerp, pr, type Cam, type Pal,
 } from './kit'
+import { Backdrop, SongT } from './backdrop'
 import { capTop, mid, SP, textW } from './measure'
 import { BRIEF, FloodRow, PHONE_BTN, PHONE_DONE, KPI1, Overview, Phone, PhoneDetail, WIN, Window, flood, survivorY, survivors } from './parts'
 
@@ -422,13 +423,13 @@ function Day({ t }: { t: number }) {
   const veil = 0.9 * Math.min(pr(t, 6.1, 6.6), 1 - pr(t, 9.9, 10.4))
   return (
     <g>
-      <rect width={1920} height={1080} fill={Lt.stage} />
+      <Backdrop dark={false} />
       {t > 3.0 && (
         <g transform={camT(cam)}>
           <Overview P={Lt} appear={pr(t, 3.1, 4.4)} coverage={t < 10.75 ? '78%' : '95%'} hideKpi1={lifted} inkO={pr(t, 4.18, 4.34)} />
         </g>
       )}
-      {veil > 0 && <rect width={1920} height={1080} fill={Lt.stage} opacity={veil} />}
+      {veil > 0 && <Backdrop dark={false} opacity={veil} />}
       <Hero
         t={t}
         presses={[2.9, 10.55]}
@@ -536,7 +537,7 @@ function Night({ n }: { n: number }) {
   const landed = n >= 13.15
   return (
     <g>
-      <rect width={1920} height={1080} fill={D.stage} />
+      <Backdrop dark={true} />
       <g transform={camT(cam)}>
         {alerts ? (
           <Window P={D} active={1}><AlertsView n={n} /></Window>
@@ -547,7 +548,7 @@ function Night({ n }: { n: number }) {
           </>
         )}
       </g>
-      {veil > 0 && <rect width={1920} height={1080} fill={D.stage} opacity={veil} />}
+      {veil > 0 && <Backdrop dark={true} opacity={veil} />}
       {n > 11.1 && (
         <g transform={`translate(${(1 - phoneIn) * 760} 0)`}>
           <Phone P={D} x={PH_X} y={PH_Y} s={PH_S}>
@@ -604,11 +605,11 @@ function Morning({ m }: { m: number }) {
   const veil = Math.min(1, 0.9 * pr(m, 2.2, 2.7) + pr(m, 7.6, 8.1))
   return (
     <g>
-      <rect width={1920} height={1080} fill={Lt.stage} />
+      <Backdrop dark={false} />
       <g transform={camT(cam)}>
         <Overview P={Lt} coverage="95%" lines={['Morning, Maya. Nothing needs you.', '2 contained overnight, both undoable.']} cta="Open report" link="What did you close?" />
       </g>
-      {veil > 0 && <rect width={1920} height={1080} fill={Lt.stage} opacity={veil} />}
+      {veil > 0 && <Backdrop dark={false} opacity={veil} />}
       {/* Exit: the chat is eaten by a goo mask that closes into Ink's avatar, with a lavender rim
           on the closing edge (clipped to the card so it never spills onto the stage). */}
       {m > 7.75 && m < 8.45 && (() => {
@@ -779,9 +780,9 @@ export function StoryStage({ t: song, calm }: { t: number; calm: boolean }) {
   const cx = kf(t, CURSOR.map(([a, x]) => [a, x])), cy = kf(t, CURSOR.map(([a, , y]) => [a, y]))
   const pz = PRESSES.find((p) => t >= p && t <= p + 0.3)
   return (
-    <g>
+    <SongT.Provider value={song}>
       {body}
       {on && <Cursor finger={on[2]} agent={on[3]} x={cx} y={cy} press={pz !== undefined ? pr(t, pz, pz + 0.3) : 0} o={Math.min(pr(t, on[0], on[0] + 0.2), 1 - pr(t, on[1] - 0.2, on[1]))} />}
-    </g>
+    </SongT.Provider>
   )
 }
