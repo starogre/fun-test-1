@@ -659,7 +659,6 @@ function Morning({ m }: { m: number }) {
       {m > 9.0 && m < 11.4 && (
         <g opacity={Math.min(pr(m, 9.0, 9.25), 1 - pr(m, 11.05, 11.35))} transform={`translate(0 ${(1 - eOut(pr(m, 9.0, 9.35))) * 14})`}>
           <Tx x={960} y={800} size={112} w={720} anchor="middle" fill={Lt.fg} ls={-3}>inkwell</Tx>
-          <g opacity={pr(m, 9.4, 9.7)}><Tx x={960} y={860} size={34} anchor="middle" fill={Lt.fg2}>Black Hat USA · Booth 2417</Tx></g>
         </g>
       )}
     </g>
@@ -725,7 +724,7 @@ const STORY_CHAPTERS = [
   { id: 'detect', label: 'Detect', start: N0, desc: 'Nightfall, 03:10. 43 alerts flood in; Ink closes 41. The account takeover on m.chen lifts out into Ink’s evidence and the sign-in map.' },
   { id: 'respond', label: 'Respond', start: N0 + 10.8, desc: 'Ink revokes the sessions itself at 03:12, a SOC analyst confirms, and the record lands silently on Maya’s phone with Undo.' },
   { id: 'morning', label: 'Ask Ink', start: M0, desc: 'Dawn. Ask Ink unfolds from the search box: 41 closed, 2 contained, nothing needs you.' },
-  { id: 'end', label: 'End card', start: M0 + 7.9, desc: 'inkwell. Black Hat USA, booth 2417.' },
+  { id: 'end', label: 'End card', start: M0 + 7.9, desc: 'Ink spins, strikes a fierce pose and jets out under the inkwell wordmark; black ink ends the reel.' },
 ]
 /** Chapter starts in song (player) seconds. */
 export const CHAPTERS = STORY_CHAPTERS.map((c) => ({ ...c, start: songT(c.start) }))

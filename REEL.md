@@ -491,3 +491,7 @@ mask closes, the 2D avatar is swapped for the 3D sprite at the same size and spo
 out to centre stage at full size as the finale's spin starts. Same beats: the mask runs m
 7.75–8.25, the pop is still on the bar-24 hit (m 8.2), and the wordmark, jet and black plume are
 unchanged.
+
+## Revision 12
+
+The end card is just the *inkwell* wordmark; the "Black Hat USA · Booth 2417" line is gone.
