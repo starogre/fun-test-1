@@ -169,7 +169,7 @@ function Sticky() {
             <AnimatePresence>
               {stuck && (
                 <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} transition={spring.squish}>
-                  <Button size="sm" variant="primary">Revoke sessions</Button>
+                  <Button size="sm">Undo revoke</Button>
                 </motion.div>
               )}
             </AnimatePresence>
@@ -180,7 +180,7 @@ function Sticky() {
           <h1 className="max-w-[22ch] text-step-4">{a.title}</h1>
           <div className="mt-2"><SeverityTag severity={a.severity} /></div>
           <div className="mt-5 flex flex-wrap gap-2">
-            <Button variant="primary">Revoke sessions</Button>
+            <Button>Undo revoke</Button>
             <Button>Assign to me</Button>
           </div>
           <div className="mt-8 flex gap-3">
@@ -189,7 +189,7 @@ function Sticky() {
           </div>
           <h2 className="mt-10 text-step-1">Timeline</h2>
           <ol className="mt-3">
-            {['13:02 Password changed from Rotterdam office', '13:05 Token refresh from Rotterdam', '13:09 Sign-in from Lagos with pre-change token', '13:09 Mail rule created: forward to external', '13:11 Ink flagged impossible travel', '13:12 Priya Raman assigned', '13:15 Ink drafted session revocation', '13:17 Waiting for approval'].map((t) => (
+            {['03:06 Sign-in from Rotterdam', '03:10 Sign-in from Lagos with pre-reset token', '03:10 Mail rule created: forward to external', '03:10 Ink flagged impossible travel', '03:12 Ink revoked all sessions', '03:12 Ink removed the mail rule', '03:14 Priya (Inkwell SOC) confirmed', '07:40 In Maya’s morning brief'].map((t) => (
               <li key={t} className="flex gap-4 border-b border-line py-3 text-step-n1 last:border-0"><span className="tnum w-12 shrink-0 font-[600]">{t.slice(0, 5)}</span><span className="text-fg-2">{t.slice(6)}</span></li>
             ))}
           </ol>

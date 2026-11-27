@@ -194,10 +194,10 @@ export function Briefing() {
     <Card className="justify-between bg-secondary-soft ring-0">
       <div className="flex gap-3">
         <Octopus size={44} />
-        <p className="text-step-1 leading-snug">Two criticals need a human. I handled the other 41 overnight.</p>
+        <p className="text-step-1 leading-snug">Morning, Maya. Nothing needs you. I contained 2 overnight; both can be undone.</p>
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
-        <Button variant="primary" size="sm">Review 2</Button>
+        <Button variant="primary" size="sm">Open report</Button>
         <Button variant="ghost" size="sm">What did you close?</Button>
       </div>
     </Card>

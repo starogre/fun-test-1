@@ -24,7 +24,7 @@ function Specimen({ density }: { density: Density }) {
         <span>prod-payments</span>
       </div>
       <p className={`measure text-step-1 text-fg-2 ${compact ? 'mt-2' : 'mt-4'}`}>
-        A CI role changed the ACL at 13:31. 3.1 GB of invoices were readable by anyone for 22 minutes.
+        A CI role changed the ACL at 03:17. 3.1 GB of invoices were readable by anyone for 3 minutes before Ink re-locked it.
       </p>
       <div className={`flex items-start gap-3 ${compact ? 'mt-5' : 'mt-8'}`}>
         <Octopus size={32} animate={false} />

@@ -17,12 +17,12 @@ export const usePalette = () => useContext(Ctx)
 function inkAnswer(q: string) {
   const s = q.toLowerCase()
   if (/bucket|s3|public|invoice/.test(s))
-    return 'halyard-invoices-archive went public at 13:31 via the ci-deployer role. No outside reads in the access logs. I can restore the private ACL and rotate the role keys. Diego is already on it.'
+    return 'halyard-invoices-archive went public at 03:17 via the ci-deployer role. I restored the private ACL at 03:20 and Priya on our SOC confirmed. No outside reads in the access logs. Rotating the role keys is the one follow-up; Diego owns it.'
   if (/travel|chen|okta|login|sign/.test(s))
-    return 'm.chen’s Lagos session reused a token from before the password change. I’d revoke every session and force MFA re-enroll. Priya owns it; 97% confident this is an account takeover.'
+    return 'm.chen’s Lagos session reused a token from before the password reset, 97% an account takeover. I revoked every session and forced MFA re-enroll at 03:12; Priya on our SOC confirmed. You can undo it from the alert.'
   if (/week|digest|summary|how are we/.test(s))
-    return 'This week: 567 alerts, I closed 92% without help. Detection is down to 4m 12s. Two criticals need a human: the public bucket and m.chen’s sign-ins.'
-  return 'Two criticals are open: a public S3 bucket in prod-payments and an account takeover on m.chen. Everything else is either contained or low risk. Want me to open the queue?'
+    return 'This week: 567 alerts, I closed 92% without help. Detection is down to 4m 12s. Last night I contained 2 criticals, both checked by our SOC. Nothing needs you.'
+  return '43 alerts overnight: I closed 41 and contained 2, m.chen’s sessions and the invoices bucket. Priya on our SOC checked both. Nothing needs you; both can be undone. Want the report?'
 }
 
 export function PaletteProvider({ children }: { children: ReactNode }) {

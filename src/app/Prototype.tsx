@@ -8,7 +8,7 @@ import { Octopus } from '../components/Octopus'
 import { Shell } from '../components/Shell'
 import { Avatar, Button, IconButton, Menu, SeverityTag, StatusText, cx, useToast } from '../components/ui'
 import { DashboardGrid } from '../components/Widgets'
-import { alertById, invoices, money, projectById, userById } from '../data/mock'
+import { alertById, alerts, invoices, money, projectById, userById } from '../data/mock'
 import { useCalm, usePrefs } from '../design/prefs'
 import { duration, ease, spring } from '../design/tokens'
 import { ProjectCards } from '../pages/lab/Motion'
@@ -48,7 +48,7 @@ export function Prototype() {
         onNavigate={(id) => nav(id === 'overview' ? '/' : `/${id}`)}
         nav={[
           { id: 'overview', label: 'Overview', icon: 'overview' },
-          { id: 'alerts', label: 'Alerts', icon: 'alerts', badge: 9 },
+          { id: 'alerts', label: 'Alerts', icon: 'alerts', badge: alerts.filter((x) => x.status === 'open' || x.status === 'investigating').length },
           { id: 'assets', label: 'Assets', icon: 'assets' },
           { id: 'billing', label: 'Billing', icon: 'billing' },
         ]}
@@ -93,6 +93,7 @@ export function AlertDetailScreen() {
   const a = alertById(id)
   const [approved, setApproved] = useState<Record<string, boolean>>({})
   const [stuck, setStuck] = useState(false)
+  const [undone, setUndone] = useState(false)
   const sentinel = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -157,6 +158,36 @@ export function AlertDetailScreen() {
               <p className="mt-2 text-step-n1 font-[600] text-secondary">{a.confidence}% sure</p>
             </div>
           </div>
+          {a.inkDid && (() => {
+            const did = a.inkDid
+            const checker = userById(did.checkedBy)
+            return (
+              <div className="mt-5 rounded-lg bg-surface p-4 ring-1 ring-line">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+                  <div className="min-w-0 flex-1">
+                    <p className={cx('flex items-start gap-2 font-[600]', undone && 'text-fg-3 line-through')}>
+                      <span className="mt-[0.2em] shrink-0"><Icon name="check" size={18} /></span>
+                      <span>{did.action} at {did.at}</span>
+                    </p>
+                    {checker && (
+                      <p className="mt-2 flex items-center gap-2 pl-[26px] text-step-n1 text-fg-2">
+                        <Avatar user={checker} size={22} />Checked by {checker.name.split(' ')[0]} · Inkwell SOC
+                      </p>
+                    )}
+                  </div>
+                  <Button
+                    size="sm"
+                    onClick={() => {
+                      setUndone((x) => !x)
+                      if (!undone) toast({ text: `${did.undo}: done`, action: { label: 'Redo', run: () => setUndone(false) } })
+                    }}
+                  >
+                    {undone ? 'Redo' : did.undo}
+                  </Button>
+                </div>
+              </div>
+            )
+          })()}
           {a.actions.length > 0 && (
             <div className="mt-5 flex flex-wrap gap-2">
               {a.actions.map((act, i) => (
@@ -189,14 +220,14 @@ export function AlertDetailScreen() {
 
         <h2 className="mt-10 text-step-1">Timeline</h2>
         <ol className="mt-3">
-          {[
+ {(a.timeline ?? [
             ['13:02', 'First signal from ' + a.source],
             ['13:09', 'Pattern matched'],
             ['13:11', 'Ink opened this alert'],
             ['13:12', (u?.name ?? 'Nobody') + ' assigned'],
             ['13:15', 'Ink drafted a fix'],
-          ].map(([t, txt]) => (
-            <li key={t} className="flex gap-4 border-b border-line py-3 text-step-n1 last:border-0">
+          ]).map(([t, txt], i) => (
+            <li key={i} className="flex gap-4 border-b border-line py-3 text-step-n1 last:border-0">
               <span className="tnum w-12 shrink-0 font-[600]">{t}</span>
               <span className="text-fg-2">{txt}</span>
             </li>

@@ -157,7 +157,7 @@ function Loading() {
             {ready ? (
               <motion.div key="done" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} className="flex max-w-sm gap-3">
                 <Octopus size={36} animate={false} />
-                <p>Two criticals need you. I closed 41 others overnight.</p>
+                <p>Nothing needs you. I closed 41 and contained 2 overnight.</p>
               </motion.div>
             ) : (
               <motion.div key="think" exit={{ opacity: 0, scale: 0.9 }} className="flex flex-col items-center gap-3" aria-live="polite">

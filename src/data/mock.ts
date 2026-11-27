@@ -1,4 +1,6 @@
-// Inkwell mock data. Customer org: Halyard Freight, a mid-size logistics company.
+// Inkwell mock data. Customer org: Halyard Freight, a mid-size logistics company, on Inkwell's
+// managed service (Ink + the Inkwell SOC). The app is shown the morning after the reel's night:
+// it's 07:40, Ink contained two criticals at 03:12 and 03:20, and nothing needs Maya.
 
 export type Severity = 'critical' | 'high' | 'medium' | 'low'
 export type AlertStatus = 'open' | 'investigating' | 'contained' | 'resolved'
@@ -7,9 +9,9 @@ export type User = { id: string; name: string; initials: string; role: string; e
 export const users: User[] = [
   { id: 'u1', name: 'Maya Okafor', initials: 'MO', role: 'Security lead', email: 'maya@halyard.co', lastActive: 'now' },
   { id: 'u2', name: 'Theo Lindqvist', initials: 'TL', role: 'Detection engineer', email: 'theo@halyard.co', lastActive: '4m' },
-  { id: 'u3', name: 'Priya Raman', initials: 'PR', role: 'SOC analyst', email: 'priya@halyard.co', lastActive: '12m' },
+  { id: 'u3', name: 'Priya Raman', initials: 'PR', role: 'Inkwell SOC analyst', email: 'priya@soc.inkwell.example', lastActive: '12m' },
   { id: 'u4', name: 'Jonah Brandt', initials: 'JB', role: 'IT admin', email: 'jonah@halyard.co', lastActive: '1h' },
-  { id: 'u5', name: 'Sasha Ivanova', initials: 'SI', role: 'SOC analyst', email: 'sasha@halyard.co', lastActive: '3h' },
+  { id: 'u5', name: 'Sasha Ivanova', initials: 'SI', role: 'Security analyst', email: 'sasha@halyard.co', lastActive: '3h' },
   { id: 'u6', name: 'Diego Marín', initials: 'DM', role: 'Cloud engineer', email: 'diego@halyard.co', lastActive: 'yesterday' },
 ]
 export const userById = (id?: string) => users.find((u) => u.id === id)
@@ -38,20 +40,27 @@ export type Alert = {
   ink: string
   confidence: number
   actions: string[]
+  /** What Ink already did on its own (pre-approved playbook), who on the SOC checked it, and how to undo it. */
+  inkDid?: { action: string; at: string; checkedBy?: string; undo: string }
+  timeline?: [string, string][]
 }
 
 export const alerts: Alert[] = [
   {
-    id: 'ALR-4821', title: 'Impossible travel for m.chen', severity: 'critical', status: 'open', project: 'p3', source: 'Okta',
-    assignee: 'u3', age: '6m', ageMin: 6, confidence: 97,
-    ink: 'Sign-ins from Rotterdam and Lagos 4 minutes apart. The Lagos session used a token minted before the password change.',
-    actions: ['Revoke all sessions', 'Force MFA re-enroll'],
+    id: 'ALR-4821', title: 'Impossible travel for m.chen', severity: 'critical', status: 'contained', project: 'p3', source: 'Okta',
+    assignee: 'u3', age: '4h', ageMin: 270, confidence: 97,
+    ink: 'Sign-ins from Rotterdam (03:06) and Lagos (03:10), 4 minutes apart. The Lagos session used a token minted before the password reset, and HR shows m.chen isn’t travelling.',
+    actions: [],
+    inkDid: { action: 'Revoked all sessions and forced MFA re-enroll', at: '03:12', checkedBy: 'u3', undo: 'Undo revoke' },
+    timeline: [['03:06', 'Sign-in from Rotterdam'], ['03:10', 'Sign-in from Lagos with a pre-reset token'], ['03:10', 'Ink opened this alert'], ['03:12', 'Ink revoked all sessions and forced MFA re-enroll'], ['03:14', 'Priya (Inkwell SOC) confirmed'], ['07:40', 'In Maya’s morning brief']],
   },
   {
-    id: 'ALR-4819', title: 'Bucket halyard-invoices-archive made public', severity: 'critical', status: 'investigating', project: 'p1', source: 'AWS',
-    assignee: 'u6', age: '22m', ageMin: 22, confidence: 99,
-    ink: 'ACL changed by a CI role, not a person. 3.1 GB of PDFs exposed; no external reads yet.',
-    actions: ['Restore private ACL', 'Rotate CI role keys'],
+    id: 'ALR-4819', title: 'Bucket halyard-invoices-archive made public', severity: 'critical', status: 'contained', project: 'p1', source: 'AWS',
+    assignee: 'u6', age: '4h', ageMin: 260, confidence: 99,
+    ink: 'The ci-deployer role made it public at 03:17, not a person. 3.1 GB of PDFs were exposed for 3 minutes; no outside reads in the access logs.',
+    actions: ['Rotate CI role keys'],
+    inkDid: { action: 'Restored the private ACL', at: '03:20', checkedBy: 'u3', undo: 'Undo re-lock' },
+    timeline: [['03:17', 'ci-deployer set the bucket ACL to public'], ['03:18', 'Ink opened this alert'], ['03:20', 'Ink restored the private ACL'], ['03:24', 'Priya (Inkwell SOC) confirmed'], ['03:25', 'No outside reads in the access logs'], ['07:40', 'In Maya’s morning brief']],
   },
   {
     id: 'ALR-4816', title: 'PowerShell spawned by WINWORD.EXE', severity: 'high', status: 'open', project: 'p4', source: 'Endpoint',
@@ -78,10 +87,11 @@ export const alerts: Alert[] = [
     actions: ['Capture 10 min of traffic'],
   },
   {
-    id: 'ALR-4799', title: 'Dormant admin account re-enabled', severity: 'medium', status: 'open', project: 'p3', source: 'Okta',
-    age: '5h', ageMin: 300, confidence: 72,
-    ink: 'svc-backup-old had no activity for 214 days. Re-enabled by j.brandt from an unmanaged device.',
-    actions: ['Disable account', 'Ask Jonah to confirm'],
+    id: 'ALR-4799', title: '107 laptops without the endpoint agent', severity: 'medium', status: 'open', project: 'p4', source: 'Intune',
+    assignee: 'u4', age: '5h', ageMin: 300, confidence: 100,
+    ink: 'fleet-laptops is at 78% coverage against a 95% goal. All 107 are in Intune, so I can push the agent with no reboot. You can undo it per device.',
+    actions: ['Deploy agent', 'See the 107'],
+    timeline: [['02:40', 'Nightly coverage scan'], ['02:41', 'Ink matched all 107 laptops to Intune'], ['02:42', 'Ink drafted a no-reboot rollout'], ['07:40', 'In Maya’s morning brief']],
   },
   {
     id: 'ALR-4794', title: 'Unencrypted snapshot shared cross-account', severity: 'medium', status: 'open', project: 'p5', source: 'GCP',
@@ -144,11 +154,12 @@ export const weekly = [
 export type Activity = { id: string; who: string; text: string; when: string; ref?: string }
 export const activity: Activity[] = [
   { id: 'a1', who: 'ink', text: 'Closed 6 duplicate phishing reports', when: '2m' },
-  { id: 'a2', who: 'u6', text: 'Started investigating the public bucket', when: '18m', ref: 'ALR-4819' },
   { id: 'a3', who: 'ink', text: 'Linked 3 alerts to one campaign', when: '34m', ref: 'ALR-4816' },
   { id: 'a4', who: 'u2', text: 'Approved Ink’s IP block for 24h', when: '2h', ref: 'ALR-4807' },
   { id: 'a5', who: 'u1', text: 'Saved view “Identity · needs owner”', when: '3h' },
-  { id: 'a6', who: 'ink', text: 'Wrote the weekly digest', when: '5h' },
+  { id: 'a2', who: 'u3', text: 'Confirmed both overnight containments', when: '4h', ref: 'ALR-4821' },
+  { id: 'a6', who: 'ink', text: 'Re-locked halyard-invoices-archive', when: '4h', ref: 'ALR-4819' },
+  { id: 'a8', who: 'ink', text: 'Revoked m.chen’s sessions', when: '4h', ref: 'ALR-4821' },
   { id: 'a7', who: 'u3', text: 'Resolved VPN login from Portugal', when: '11h', ref: 'ALR-4786' },
 ]
 
