@@ -421,3 +421,34 @@ Reviewed as a contact sheet of 22 frames at 1320px, then re-checked the fixes.
   (drop → octopus → wordmark) come straight off the same timeline.
 - Tested in Chromium only; check Safari before the show (SVG filters on masks
   are the risk).
+
+## Revision 9 — soundtrack
+
+"Inky Octopus" (liquid drum & bass, 174 BPM, 40 s) is now the reel's soundtrack, with a mute
+button in the player (also the **M** key; the choice is remembered on that device).
+
+**Timing.** The song has one bar every 1.379 s: three 8-bar phrases at full energy, a lift at
+bar 15 (20.7 s), then the drums drop out on bar 24 (33.1 s) and it rings out to silence by
+37.5 s. The cuts were already close, so the story wasn't re-keyed; instead the player clock is
+song time and a piecewise map (`SYNC` in `story.tsx`) pins four story beats to downbeats:
+
+| Story beat | Bar | Song time | Rate change |
+|---|---|---|---|
+| Nightfall ink blooms | 8 | 11.03 s | Day ±0.3% |
+| Respond: Ink's read hands off to the Revoke pill | 15, the lift | 20.69 s | Night +11.6% (falls out of the next pin) |
+| Dawn ink blooms | 18 | 24.83 s | |
+| 3D Ink pops out on the end card | 24, the last hit | 33.10 s | Morning −0.9% |
+| Jet up and out, black plume covers the frame | n/a | ~37.4 s | 1:1, lands as the tail fades out |
+
+Night is the only segment that noticeably speeds up. It's the busiest scene, and at
+174 BPM the faster pace suits the alert flood. The reel is now 37.9 s.
+
+**Sync.** While it plays, the audio element is the clock: the picture reads
+`audio.currentTime` each frame, so it can't drift from the music. If the audio is buffering
+or blocked, a frame clock carries on. Seeking, chapters, looping and the deep-link `#t=` all
+use song time.
+
+**Critique (motion editor):** cutting on downbeats is what makes the morphs feel *snapped*
+rather than just smooth. The lift at bar 15 now coincides with the moment the reel turns from
+understanding to action. Ending on the drum drop-out gives the end card room to breathe; the
+pop is the last hit, and the jet and plume ride the reverb tail into black.

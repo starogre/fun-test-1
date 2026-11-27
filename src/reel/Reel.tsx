@@ -6,7 +6,7 @@ import { cx } from '../components/ui'
 import { useCalm } from '../design/prefs'
 import { spring } from '../design/tokens'
 import { Defs, H, LAV, MAG, W } from './kit'
-import { CHAPTERS, DURATION, SHEET_URLS, StoryStage } from './story'
+import { CHAPTERS, DURATION, SHEET_URLS, SONG_URL, StoryStage } from './story'
 import { preloadFonts } from './measure'
 
 /* ------------------------------------------------------------- timeline */
@@ -35,26 +35,41 @@ export function ReelPlayer() {
   const [started, setStarted] = useState(Number.isFinite(deep))
   const review = Number.isFinite(deep) && /review/.test(location.hash)
   const [loop, setLoop] = useState(true)
+  const [muted, setMuted] = useState(() => { try { return localStorage.getItem('reel-muted') === '1' } catch { return false } })
   const box = useRef<HTMLDivElement>(null)
-  const last = useRef<number | null>(null)
+  const audio = useRef<HTMLAudioElement>(null)
+  const tRef = useRef(t)
+  tRef.current = t
   const loopRef = useRef(loop)
   loopRef.current = loop
 
   useEffect(() => {
-    if (!playing) { last.current = null; return }
+    if (audio.current) audio.current.muted = muted
+    try { localStorage.setItem('reel-muted', muted ? '1' : '0') } catch { /* private mode */ }
+  }, [muted])
+
+  // The soundtrack is the master clock while it plays (picture follows the music, never the
+  // other way round); if it is still buffering or blocked, a frame clock carries on alone.
+  useEffect(() => {
+    const a = audio.current
+    if (!playing) { a?.pause(); return }
+    if (a) {
+      if (Math.abs(a.currentTime - tRef.current) > 0.05) a.currentTime = tRef.current
+      a.play().catch(() => {})
+    }
     let raf = 0
+    let last: number | null = null
     const tick = (now: number) => {
-      const dt = last.current == null ? 0 : Math.min(0.1, (now - last.current) / 1000)
-      last.current = now
-      setT((x) => {
-        const n = x + dt
-        if (n >= DURATION) {
-          if (loopRef.current) return 0
-          setPlaying(false)
-          return DURATION
-        }
-        return n
-      })
+      const dt = last == null ? 0 : Math.min(0.1, (now - last) / 1000)
+      last = now
+      const audible = a && !a.paused && !a.seeking && a.readyState >= 3
+      let n = audible ? a.currentTime : tRef.current + dt
+      if (n >= DURATION) {
+        if (loopRef.current) { n = 0; if (a) a.currentTime = 0 }
+        else { n = DURATION; setPlaying(false) }
+      }
+      tRef.current = n
+      setT(n)
       raf = requestAnimationFrame(tick)
     }
     raf = requestAnimationFrame(tick)
@@ -62,12 +77,15 @@ export function ReelPlayer() {
   }, [playing])
 
   const play = useCallback(() => {
-    if (!started) { setStarted(true); setT(0) }
-    else if (t >= DURATION - 0.05) setT(0)
+    if (!started || t >= DURATION - 0.05) { setStarted(true); setT(0); tRef.current = 0 }
     setPlaying(true)
   }, [started, t])
   const toggle = useCallback(() => (playing ? setPlaying(false) : play()), [playing, play])
-  const seek = (v: number) => { setStarted(true); setT(Math.max(0, Math.min(DURATION, v))) }
+  const seek = (v: number) => {
+    const n = Math.max(0, Math.min(DURATION, v))
+    setStarted(true); setT(n); tRef.current = n
+    if (audio.current) audio.current.currentTime = n
+  }
 
   const onKey = (e: React.KeyboardEvent) => {
     if ((e.target as HTMLElement).tagName === 'INPUT' && e.key !== ' ') return
@@ -75,12 +93,14 @@ export function ReelPlayer() {
     if (e.key === 'ArrowRight') { e.preventDefault(); seek(t + 5) }
     if (e.key === 'ArrowLeft') { e.preventDefault(); seek(t - 5) }
     if (e.key === 'Home') { e.preventDefault(); seek(0) }
+    if (e.key === 'm') { e.preventDefault(); setMuted((x) => !x) }
   }
   const fsOk = typeof document !== 'undefined' && document.fullscreenEnabled
   const cur = sceneAt(t)
 
   return (
     <div ref={box} onKeyDown={onKey} className="mx-auto w-full max-w-[1280px] bg-bg [&:fullscreen]:flex [&:fullscreen]:max-w-none [&:fullscreen]:flex-col [&:fullscreen]:justify-center [&:fullscreen]:bg-black">
+      <audio ref={audio} src={SONG_URL} preload="auto" muted={muted} />
       <div className="relative overflow-hidden rounded-xl bg-black ring-1 ring-line [:fullscreen_&]:rounded-none [:fullscreen_&]:ring-0">
         <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full select-none" role="img" aria-label={`Inkwell reel, ${SCENES[cur].label}`} onClick={toggle}>
           <Defs />
@@ -136,6 +156,12 @@ export function ReelPlayer() {
             className="absolute inset-0 h-full w-full cursor-pointer appearance-none bg-transparent [&::-moz-range-thumb]:size-4 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-fg [&::-webkit-slider-thumb]:size-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-fg"
           />
         </div>
+        <button onClick={() => setMuted((x) => !x)} aria-pressed={muted} aria-label={muted ? 'Unmute' : 'Mute'} title={muted ? 'Unmute (M)' : 'Mute (M)'} className="grid size-11 shrink-0 place-items-center rounded-blob text-fg-2 transition-colors hover:text-fg">
+          <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" fill="currentColor" stroke="none" />
+            {muted ? <path d="m16 9.5 5 5m0-5-5 5" /> : <><path d="M15.5 9a4 4 0 0 1 0 6" /><path d="M18.2 6.5a7.5 7.5 0 0 1 0 11" /></>}
+          </svg>
+        </button>
         <button onClick={() => setLoop((l) => !l)} aria-pressed={loop} aria-label="Loop" title="Loop" className={cx('grid size-11 shrink-0 place-items-center rounded-blob transition-colors', loop ? 'bg-sunken text-fg' : 'text-fg-3 hover:text-fg')}>
           <Icon name="refresh" size={18} />
         </button>

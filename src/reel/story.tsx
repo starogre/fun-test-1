@@ -611,14 +611,50 @@ function InkTurn({ p, at, ink, rim, children }: { p: number; at: readonly [numbe
   )
 }
 
-export const DURATION = M0 + 13.0
-export const CHAPTERS = [
+const STORY_END = M0 + 13.0
+
+/* ---------------------------------------------------------------- music
+ * Soundtrack: "Inky Octopus", liquid drum & bass at 174 BPM (one bar = 240/174 s ≈ 1.379 s).
+ * The song is three phrases at full energy, a lift at bar 15, then the drums drop out on bar 24
+ * and it rings out to silence by ~37.5 s. Rather than re-time every key by hand, the player clock
+ * is song time and a piecewise-linear map turns it into story time, pinning the story's beats to
+ * downbeats:
+ *   nightfall ink        → bar 8   (11.03 s)  phrase two
+ *   Respond (Revoke pill) → bar 15  (20.69 s)  the lift   (falls out of the night segment's rate)
+ *   dawn ink             → bar 18  (24.83 s)
+ *   3D Ink pops out       → bar 24  (33.10 s)  the last hit, before the drums drop out
+ * After the pop the story runs at 1:1, so the jet + black plume land as the tail fades out. */
+export const BAR = 240 / 174
+const SYNC: [number, number][] = [ // [song s, story s]
+  [0, 0],
+  [8 * BAR, N0],
+  [18 * BAR, M0],
+  [24 * BAR, M0 + 8.2],
+  [24 * BAR + (STORY_END - M0 - 8.2), STORY_END],
+]
+const mapT = (v: number, from: 0 | 1) => {
+  const to = (1 - from) as 0 | 1
+  for (let i = 1; i < SYNC.length; i++) {
+    const a = SYNC[i - 1], b = SYNC[i]
+    if (v <= b[from] || i === SYNC.length - 1) return a[to] + ((v - a[from]) / (b[from] - a[from])) * (b[to] - a[to])
+  }
+  return v
+}
+export const storyT = (song: number) => mapT(song, 0)
+export const songT = (story: number) => mapT(story, 1)
+export const SONG_URL = 'reel/inky-octopus.mp3'
+/** Player length in song seconds: the plume has covered the frame and the tail is silent. */
+export const DURATION = songT(STORY_END)
+
+const STORY_CHAPTERS = [
   { id: 'preempt', label: 'Pre-empt', start: 0, desc: 'Day. Ink scans for gaps; the desktop assembles; the coverage widget lifts out, Ink fixes it, and it flies back.' },
   { id: 'detect', label: 'Detect', start: N0, desc: 'Nightfall at 03:12. Alerts flood the desktop; Ink closes 41 of 43; an alert lifts out into Ink’s explanation and the sign-in map.' },
   { id: 'respond', label: 'Respond', start: N0 + 10.8, desc: 'The fix becomes a Revoke button that flies into the phone, where it is approved.' },
   { id: 'morning', label: 'Ask Ink', start: M0, desc: 'Dawn. Ask Ink unfolds from the search box and summarises the night.' },
   { id: 'end', label: 'End card', start: M0 + 7.9, desc: 'inkwell. Black Hat USA, booth 2417.' },
 ]
+/** Chapter starts in song (player) seconds. */
+export const CHAPTERS = STORY_CHAPTERS.map((c) => ({ ...c, start: songT(c.start) }))
 
 const cursorKeys = (): [number, number, number][] => { const sb = SUG_BTN(); return [
   [2.25, 1320, 820], [2.8, 1000, 526], [3.1, 1010, 540], [3.6, 1320, 820],
@@ -630,7 +666,9 @@ const cursorKeys = (): [number, number, number][] => { const sb = SUG_BTN(); ret
 const CURSOR_ON: [number, number, boolean][] = [[2.25, 3.6, false], [8.8, 10.0, false], [N0 + 1.0, N0 + 2.4, false], [N0 + 12.8, N0 + 14.2, true], [M0 + 1.0, M0 + 2.4, false]]
 const PRESSES = [2.9, 9.35, N0 + 1.8, N0 + 13.4, M0 + 1.85]
 
-export function StoryStage({ t, calm }: { t: number; calm: boolean }) {
+/** `t` is song time; everything below runs on story time. */
+export function StoryStage({ t: song, calm }: { t: number; calm: boolean }) {
+  const t = storyT(song)
   const nightAt = ptS(camDay(N0), BRIEF.x + 62, BRIEF.y + 66)
   const dawnAt = [BTN_SLOT.x + BTN_SLOT.w / 2, BTN_SLOT.y + BTN_SLOT.h / 2] as const
   let body: ReactNode
