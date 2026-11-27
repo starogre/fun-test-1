@@ -351,6 +351,15 @@ const chatSize = () => {
   const h = CHAT.pad + 40 + SP.md + SP.lg + user.h + SP.md + ink.h + SP.md + 48 + SP.xl + 60 + CHAT.pad
   return { w: CHAT.w, h: Math.round(h) }
 }
+/** Where Ink's answer avatar sits inside the chat (chat-local). The finale launches from here. */
+const chatAvatar = () => {
+  const { h: CH } = chatSize()
+  const L = -CHAT.w / 2 + CHAT.pad, T = -CH / 2 + CHAT.pad
+  const uTop = T + 40 + SP.md + SP.lg
+  const iTop = uTop + bubbleSize(['what happened overnight?'], 22, 0, 16).h + SP.md
+  return { x: L + 18, y: iTop + 18 }
+}
+const CHAT_AT = { cx: 1150, cy: 520 }
 const lyChat: Layer = (t) => {
   const q = 'what happened overnight?'
   const sent = t > 1.6
@@ -378,7 +387,7 @@ const lyChat: Layer = (t) => {
       )}
       {t > 1.9 && (
         <Snap t={t} at={1.9} x={ix + ink.w / 2} y={iTop + ink.h / 2}>
-          <Octo x={L + av / 2} y={iTop + av / 2} size={av} animate={false} />
+          {t < 6.0 && <Octo x={L + av / 2} y={iTop + av / 2} size={av} animate={false} />}
           <Bubble x={ix} y={iTop} tail="tl" shown={typeLines(chatAnswer, pr(t, 2.0, 3.6))} full={chatAnswer} size={24} lineH={34} pad={20} fill={Lt.secSoft} color={Lt.fg} />
         </Snap>
       )}
@@ -576,6 +585,8 @@ const camM = (m: number) => camAt(m, CAM_M)
 const SEARCH_SLOT = toS(camM(1.9), { x: WIN.x + 24, y: WIN.y + 112, w: 226, h: 52 })
 
 function Morning({ m }: { m: number }) {
+  const av = chatAvatar()
+  const AV = [CHAT_AT.cx + av.x, CHAT_AT.cy + av.y] as const
   const cam = camM(m)
   const veil = Math.min(1, 0.9 * pr(m, 2.2, 2.7) + pr(m, 7.6, 8.1))
   return (
@@ -585,16 +596,44 @@ function Morning({ m }: { m: number }) {
         <Overview P={Lt} coverage="95%" lines={['Morning, Maya. Nothing needs you.', '2 contained overnight, both undoable.']} cta="Open report" link="What did you close?" />
       </g>
       {veil > 0 && <rect width={1920} height={1080} fill={Lt.stage} opacity={veil} />}
+      {/* Exit: the chat is eaten by a goo mask that closes into Ink's avatar, with a lavender rim
+          on the closing edge (clipped to the card so it never spills onto the stage). */}
+      {m > 7.75 && m < 8.45 && (() => {
+        // One wobbly blob centred on the avatar: lobes ride on the rim (all scaled to r, so nothing
+        // detaches). It starts past the card's far corner and is sucked in, accelerating into Ink.
+        const r = 880 * (1 - eIn(pr(m, 7.75, 8.25)))
+        const spin = m * 2.2
+        const blob = (k: number, add: number) => {
+          const R = r * k + add
+          if (R <= 0.5) return []
+          return [{ x: AV[0], y: AV[1], r: R }, ...Array.from({ length: 7 }, (_, i) => {
+            const a = spin + (i / 7) * Math.PI * 2 + Math.sin(i * 2.3) * 0.4
+            return { x: AV[0] + Math.cos(a) * R * 0.62, y: AV[1] + Math.sin(a) * R * 0.62, r: R * (0.42 + 0.06 * Math.sin(i * 1.7 + m * 6)) }
+          })]
+        }
+        const { w, h } = chatSize()
+        return (
+          <g>
+            <clipPath id="chatCard"><rect x={CHAT_AT.cx - w / 2} y={CHAT_AT.cy - h / 2} width={w} height={h} rx={36} /></clipPath>
+            <g clipPath="url(#chatCard)"><g filter="url(#goo)"><Blobs blobs={blob(1, 14)} fill={Lt.sec} /></g></g>
+            <mask id="chatOut" maskUnits="userSpaceOnUse" x={0} y={0} width={1920} height={1080}>
+              <rect width={1920} height={1080} fill="#000" />
+              <g filter="url(#goo)"><Blobs blobs={blob(1, 0)} fill="#fff" /></g>
+            </mask>
+          </g>
+        )
+      })()}
+    <g mask={m > 7.75 ? 'url(#chatOut)' : undefined}>
       <Hero
         t={m}
         presses={[1.85]}
         keys={[
           { at: 1.95, jump: true, cx: SEARCH_SLOT.x + SEARCH_SLOT.w / 2, cy: SEARCH_SLOT.y + SEARCH_SLOT.h / 2, w: SEARCH_SLOT.w, h: SEARCH_SLOT.h, r: SEARCH_SLOT.h / 2, fill: Lt.surface, L: lySearch, dw: 226 },
-          { at: 2.2, cx: 1150, cy: 520, ...chatSize(), r: 36, fill: Lt.surface, L: lyChat, dw: CHAT.w },
-          { at: 8.0, cx: 960, cy: 470, w: 0, h: 0, r: 0, fill: Lt.surface, L: lyChat, dw: CHAT.w },
+          { at: 2.2, ...CHAT_AT, ...chatSize(), r: 36, fill: Lt.surface, L: lyChat, dw: CHAT.w },
           { at: 8.45, hide: true },
         ]}
       />
+    </g>
       <Cap t={m} a={0.7} b={2.1} x={ptS(cam, WIN.x, 0)[0]} y={1012} size={44} inline title="Morning" line="07:40 · everything handled." P={Lt} />
       <Cap t={m} a={2.6} b={7.7} x={150} y={470} title="Ask Ink" line="Your night, in plain words." P={Lt} />
       {/* End card: large 3D Ink pops out of the collapsing chat and plays the finale in one take:
@@ -611,9 +650,11 @@ function Morning({ m }: { m: number }) {
         )
       })()}
       {m > 8.2 && m < 12.3 && (() => {
-        const pop = eBack(pr(m, 8.2, 8.55))
+        // Emerges from the avatar's spot in the chat (same size as the 2D avatar), then springs
+        // out to centre stage at full size while the finale's spin starts.
+        const k = spring(pr(m, 8.2, 8.9))
         const lift = 1150 * eIn(pr(m, 11.5, 12.15))
-        return <Ink3D seq="finale" t={m - 8.25} x={960} y={420 - lift} size={680 * pop} />
+        return <Ink3D seq="finale" t={m - 8.25} x={lerp(AV[0], 960, k)} y={lerp(AV[1], 420, k) - lift} size={lerp(72, 680, k)} />
       })()}
       {m > 9.0 && m < 11.4 && (
         <g opacity={Math.min(pr(m, 9.0, 9.25), 1 - pr(m, 11.05, 11.35))} transform={`translate(0 ${(1 - eOut(pr(m, 9.0, 9.35))) * 14})`}>

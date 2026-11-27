@@ -481,3 +481,13 @@ not "need a human".
 Morning: the briefing reads "Nothing needs you. 2 contained overnight, both undoable", and
 Ask Ink accounts for both criticals (m.chen at 03:12, the invoices bucket re-locked at 03:20, both
 checked by the SOC) with **Open report** and **Undo…**.
+
+## Revision 11 — the chat hands off to 3D Ink
+
+Before, the chat shrank to nothing at the centre and a separate 3D Ink popped in. The two objects
+weren't connected. Now the chat stays where it is and a wobbly goo mask, with a lavender edge clipped to
+the card, closes into **Ink's own avatar beside its answer**, accelerating as it goes. As the
+mask closes, the 2D avatar is swapped for the 3D sprite at the same size and spot, which springs
+out to centre stage at full size as the finale's spin starts. Same beats: the mask runs m
+7.75–8.25, the pop is still on the bar-24 hit (m 8.2), and the wordmark, jet and black plume are
+unchanged.
