@@ -699,6 +699,8 @@ const STORY_END = M0 + 13.0
  *   dawn ink             → bar 18  (24.83 s)
  *   3D Ink pops out       → bar 24  (33.10 s)  the last hit, before the drums drop out
  * After the pop the story runs at 1:1, so the jet + black plume land as the tail fades out. */
+/* TIMING LOCK: the SYNC pins, N0, M0, STORY_END, the morning pop (m 8.2) and everything after it
+ * are fitted to the music. Visual fixes must work within existing beats; never move these. */
 export const BAR = 240 / 174
 const SYNC: [number, number][] = [ // [song s, story s]
   [0, 0],

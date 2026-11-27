@@ -499,3 +499,7 @@ The end card is just the *inkwell* wordmark; the "Black Hat USA · Booth 2417" l
 ## Revision 13
 
 The "Revoked by Ink" pill now glides to the phone (0.95 s ease-in-out on a slight arc, through the gap between the Ink box and Undo) instead of snapping there on the 0.55 s spring. It leaves 0.2 s earlier and lands 0.15 s later; the SOC chip fades as it departs. Other beats are unchanged.
+
+## Timing lock
+
+The overall timing is fixed to the music. Fixes are made *inside* existing beats only. Never move: the sync pins (bar 8, bar 15, bar 18, bar 24), the nightfall and dawn inks, the end-card pop on the bar-24 hit, or anything after it (the wordmark, the fierce pose, the jet, the black plume, the length).
