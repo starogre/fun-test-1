@@ -495,3 +495,7 @@ unchanged.
 ## Revision 12
 
 The end card is just the *inkwell* wordmark; the "Black Hat USA · Booth 2417" line is gone.
+
+## Revision 13
+
+The "Revoked by Ink" pill now glides to the phone (0.95 s ease-in-out on a slight arc, through the gap between the Ink box and Undo) instead of snapping there on the 0.55 s spring. It leaves 0.2 s earlier and lands 0.15 s later; the SOC chip fades as it departs. Other beats are unchanged.

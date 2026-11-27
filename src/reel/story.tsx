@@ -52,7 +52,8 @@ function Ink3D({ seq, t, x, y, size, loop = false, o = 1 }: { seq: Seq; t: numbe
 
 /* ------------------------------------------------------------ hero box */
 type Layer = (lt: number) => ReactNode
-type Key = { at: number; cx?: number; cy?: number; w?: number; h?: number; r?: number; fill?: string; L?: Layer; dw?: number; jump?: boolean; hide?: boolean }
+/** `glide`: a long ease-in-out move on an arc instead of the snappy spring (for flights across the frame). */
+type Key = { at: number; cx?: number; cy?: number; w?: number; h?: number; r?: number; fill?: string; L?: Layer; dw?: number; jump?: boolean; hide?: boolean; glide?: { dur: number; arc: number } }
 
 /** One morphing object: spring-interpolated rect, content scaled to its width, instant content swaps. */
 function Hero({ t, keys, presses = [], shadow = 0.25 }: { t: number; keys: Key[]; presses?: number[]; shadow?: number }) {
@@ -62,9 +63,10 @@ function Hero({ t, keys, presses = [], shadow = 0.25 }: { t: number; keys: Key[]
   const cur = keys[i]
   const prevK = i > 0 && !keys[i - 1].hide && !cur.jump ? keys[i - 1] : null
   const lt = t - cur.at
-  const q = prevK ? spring(lt / MORPH) : cur.jump ? 1 : spring(lt / MORPH)
+  const g = prevK ? cur.glide : undefined
+  const q = g ? eIO(cl(lt / g.dur)) : prevK ? spring(lt / MORPH) : cur.jump ? 1 : spring(lt / MORPH)
   const from = prevK ?? { ...cur, w: 0, h: 0, r: 0 }
-  const cx = lerp(from.cx!, cur.cx!, q), cy = lerp(from.cy!, cur.cy!, q)
+  const cx = lerp(from.cx!, cur.cx!, q), cy = lerp(from.cy!, cur.cy!, q) - (g ? g.arc * Math.sin(Math.PI * q) : 0)
   const w = Math.max(0, lerp(from.w!, cur.w!, q)), h = Math.max(0, lerp(from.h!, cur.h!, q))
   const r = Math.min(w / 2, h / 2, lerp(from.r ?? 30, cur.r ?? 30, q))
   const fill = prevK ? mix(prevK.fill ?? BLACK, cur.fill ?? BLACK, eOut(pr(lt, 0, 0.15))) : cur.fill ?? BLACK
@@ -523,7 +525,7 @@ function Night({ n }: { n: number }) {
   const alerts = n >= 2.0
   const veil = 0.88 * pr(n, 6.8, 7.3)
   const phoneIn = spring(pr(n, 11.2, 11.9) / 1)
-  const landed = n >= 13.0
+  const landed = n >= 13.15
   return (
     <g>
       <rect width={1920} height={1080} fill={D.stage} />
@@ -550,18 +552,18 @@ function Night({ n }: { n: number }) {
           { at: 9.4, ...HERO_L, w: MAP.w, h: MAP.h, r: 44, fill: D.surface, L: lyMap, dw: MAP.w },
           { at: 11.0, cx: 860, cy: 600, ...revSize(), r: 60, fill: D.pri, L: lyRevoke, dw: revSize().w },
           { at: 11.5, cx: 860, cy: 600, ...doneSize(), r: 60, fill: D.sunken, L: lyRevoked, dw: doneSize().w },
-          { at: 12.4, cx: BTN_SLOT.x + BTN_SLOT.w / 2, cy: BTN_SLOT.y + BTN_SLOT.h / 2, w: BTN_SLOT.w, h: BTN_SLOT.h, r: BTN_SLOT.h / 2, fill: D.sunken, L: lyRevoked, dw: DONE_DW() },
-          { at: 13.0, hide: true },
+          { at: 12.2, cx: BTN_SLOT.x + BTN_SLOT.w / 2, cy: BTN_SLOT.y + BTN_SLOT.h / 2, w: BTN_SLOT.w, h: BTN_SLOT.h, r: BTN_SLOT.h / 2, fill: D.sunken, L: lyRevoked, dw: DONE_DW(), glide: { dur: 0.95, arc: 14 } },
+          { at: 13.15, hide: true },
         ]}
         presses={[11.38]}
         shadow={0.4}
       />
       {/* The managed part of MDR: a human analyst co-signs Ink's containment. */}
-      {n > 11.6 && n < 12.5 && (() => {
+      {n > 11.6 && n < 12.4 && (() => {
         const cw = 48 + SP.sm + textW(SOC_CHIP, 24, 500) + 2 * SP.md, ch = 64
         const x = 860 - cw / 2, y = 600 + REV.h / 2 + SP.lg
         return (
-          <g opacity={1 - pr(n, 12.25, 12.45)}>
+          <g opacity={1 - pr(n, 12.15, 12.35)}>
             <Snap t={n} at={11.65} x={860} y={y + ch / 2}>
               <rect x={x} y={y} width={cw} height={ch} rx={ch / 2} fill={D.surface} stroke={D.lineS} strokeWidth={1.5} />
               <Avatar x={x + SP.md + 24} y={y + ch / 2} r={24} P={D} label="PR" />
