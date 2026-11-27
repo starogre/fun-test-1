@@ -148,14 +148,6 @@ const typeLines = (full: string[], p: number) => {
   return full.map((l) => { const s = l.slice(0, Math.max(0, n)); n -= l.length; return s })
 }
 
-function Spinner({ t, P }: { t: number; P: Pal }) {
-  return (
-    <g transform={`rotate(${(t * 420) % 360})`}>
-      <circle r={34} fill="none" stroke={P.line} strokeWidth={8} />
-      <circle r={34} fill="none" stroke={P.pri} strokeWidth={8} strokeLinecap="round" strokeDasharray="70 300" />
-    </g>
-  )
-}
 
 /** Caption that belongs to a place on screen: a bold word and a plain line, quick rise in and out. */
 function Cap({ t, a, b, x, y, title, line, P, size = 72, inline }: { t: number; a: number; b: number; x: number; y: number; title: string; line?: string; P: Pal; size?: number; inline?: boolean }) {
@@ -180,12 +172,11 @@ const D = DARK, Lt = LIGHT
 // Scan for gaps: icon + label, even 40 padding.
 const SCAN = { size: 40, icon: 64, gap: 18, pad: 40 }
 const scanSize = () => ({ w: SCAN.pad * 2 + SCAN.icon + SCAN.gap + textW('Scan for gaps', SCAN.size, 620), h: 128 })
-const lyScan: Layer = () => {
+const lyScan: Layer = (t) => {
   const { w } = scanSize()
   const L = -w / 2 + SCAN.pad
-  return (<g><Octo x={L + SCAN.icon / 2} y={0} size={SCAN.icon} animate={false} /><Tx x={L + SCAN.icon + SCAN.gap} y={mid(SCAN.size)} size={SCAN.size} w={620} fill={D.fg}>Scan for gaps</Tx></g>)
+  return (<g>{t < 0.72 && <Octo x={L + SCAN.icon / 2} y={0} size={SCAN.icon} animate={false} />}<Tx x={L + SCAN.icon + SCAN.gap} y={mid(SCAN.size)} size={SCAN.size} w={620} fill={D.fg}>Scan for gaps</Tx></g>)
 }
-const lySpin: Layer = (t) => <Spinner t={t} P={D} />
 // Mirrors the dashboard Kpi card (302×200, inset 28) so the lift-out is seamless.
 const kpiMini = (v: string): Layer => () => (
   <g>
@@ -409,7 +400,20 @@ const lyChat: Layer = (t) => {
 const CAM_DAY: [number, number, number, number][] = [[0, 960, 540, 1.15], [3.0, 960, 540, 1.15], [4.6, 960, 540, 0.86], [6.0, 960, 540, 0.86], [7.0, 1150, 560, 0.8], [9.9, 1150, 560, 0.8], [10.5, 960, 540, 0.86], [20, 960, 540, 0.86]]
 const camDay = (t: number) => camAt(t, CAM_DAY)
 const KPI_SLOT = toS(camAt(10.6, CAM_DAY), KPI1)
-const OCTO_SLOT = ptS(camAt(4.3, CAM_DAY), BRIEF.x + 62, BRIEF.y + 66)
+const SCAN_ICON = [960 - scanSize().w / 2 + SCAN.pad + SCAN.icon / 2, 520] as const
+/** Scan → thinking → briefing: small 3D Ink pops out of the Scan pill's icon, thinks (jellyfish
+ *  pulses) over the assembling desktop, then swims into the briefing card's avatar slot, tracking
+ *  the camera, and hands off to the 2D avatar there. Replaces the old spinner. */
+function ScanInk({ t }: { t: number }) {
+  const cam = camDay(t)
+  const slot = ptS(cam, BRIEF.x + 56, BRIEF.y + 56)
+  const k1 = eOut(pr(t, 2.92, 3.3))
+  const k2 = eIO(pr(t, 3.6, 4.22))
+  const x = lerp(lerp(SCAN_ICON[0], 960, k1), slot[0], k2)
+  const y = lerp(lerp(SCAN_ICON[1], 500, k1), slot[1], k2) - 40 * Math.sin(Math.PI * k2)
+  const size = lerp(lerp(120, 300, k1), 56 * cam.s * 2.1, k2)
+  return <Ink3D seq="puff" t={t - 2.92} loop x={x} y={y} size={size} o={1 - pr(t, 4.2, 4.36)} />
+}
 const HERO_R = { cx: 1300, cy: 500 }
 
 function Day({ t }: { t: number }) {
@@ -421,7 +425,7 @@ function Day({ t }: { t: number }) {
       <rect width={1920} height={1080} fill={Lt.stage} />
       {t > 3.0 && (
         <g transform={camT(cam)}>
-          <Overview P={Lt} appear={pr(t, 3.1, 4.4)} coverage={t < 10.75 ? '78%' : '95%'} hideKpi1={lifted} />
+          <Overview P={Lt} appear={pr(t, 3.1, 4.4)} coverage={t < 10.75 ? '78%' : '95%'} hideKpi1={lifted} inkO={pr(t, 4.18, 4.34)} />
         </g>
       )}
       {veil > 0 && <rect width={1920} height={1080} fill={Lt.stage} opacity={veil} />}
@@ -430,9 +434,9 @@ function Day({ t }: { t: number }) {
         presses={[2.9, 10.55]}
         keys={[
           { at: 2.25, cx: 960, cy: 520, ...scanSize(), r: 64, L: lyScan, dw: scanSize().w },
-          { at: 3.15, cx: 960, cy: 520, w: 150, h: 150, r: 75, L: lySpin, dw: 150 },
-          { at: 3.5, cx: OCTO_SLOT[0], cy: OCTO_SLOT[1], w: 64, h: 64, r: 32, L: lySpin, dw: 150 },
-          { at: 4.45, hide: true },
+          // On press the pill folds away into its own octo icon, where 3D Ink takes over (ScanInk).
+          { at: 3.0, cx: SCAN_ICON[0], cy: 520, w: 0, h: 0, r: 0, L: lyScan, dw: scanSize().w },
+          { at: 3.12, hide: true },
           { at: 6.0, jump: true, cx: KPI_SLOT.x + KPI_SLOT.w / 2, cy: KPI_SLOT.y + KPI_SLOT.h / 2, w: KPI_SLOT.w, h: KPI_SLOT.h, r: 24, fill: Lt.surface, L: lyKpi78, dw: 302 },
           { at: 6.25, ...HERO_R, ...COV, r: 44, fill: Lt.surface, L: lyCoverage, dw: COV.w },
           { at: 8.5, ...HERO_R, ...sugSize(), r: 44, fill: Lt.secSoft, L: lySuggest, dw: sugSize().w },
@@ -441,6 +445,7 @@ function Day({ t }: { t: number }) {
         ]}
       />
       {t < 2.5 && <DropIntro t={t} />}
+      {t > 2.92 && t < 4.4 && <ScanInk t={t} />}
       <Cap t={t} a={4.2} b={5.9} x={ptS(cam, WIN.x, 0)[0]} y={1012} size={44} inline title="Pre-empt" line="Ink keeps watch all day." P={Lt} />
       <Cap t={t} a={6.5} b={8.45} x={150} y={470} title="Pre-empt" line="Ink finds the gaps first." P={Lt} />
       <Cap t={t} a={8.55} b={9.95} x={150} y={470} title="Pre-empt" line="…and fixes them with one tap." P={Lt} />
@@ -522,7 +527,10 @@ function AlertsView({ n }: { n: number }) {
 
 function Night({ n }: { n: number }) {
   const cam = camN(n)
-  const alerts = n >= 2.0
+  // Ink clicks Alerts at 1.8: the nav highlight springs down, then the pages slide across.
+  const navA = spring(pr(n, 1.85, 2.3))
+  const swap = eIO(pr(n, 1.9, 2.3))
+  const alerts = n >= 2.3
   const veil = 0.88 * pr(n, 6.8, 7.3)
   const phoneIn = spring(pr(n, 11.2, 11.9) / 1)
   const landed = n >= 13.15
@@ -533,7 +541,10 @@ function Night({ n }: { n: number }) {
         {alerts ? (
           <Window P={D} active={1}><AlertsView n={n} /></Window>
         ) : (
-          <Overview P={D} coverage="95%" lines={['On watch: 2,442 assets,', 'one octopus on the night shift.']} cta="Open alerts" link="What did you close?" />
+          <>
+            <Overview P={D} coverage="95%" lines={['On watch: 2,442 assets,', 'one octopus on the night shift.']} cta="Open alerts" link="What did you close?" nav={navA} out={swap} />
+            {swap > 0 && <Window P={D} active={navA} chromeO={0}><g opacity={pr(swap, 0.45, 1)} transform={`translate(${70 * (1 - swap)} 0)`}><AlertsView n={n} /></g></Window>}
+          </>
         )}
       </g>
       {veil > 0 && <rect width={1920} height={1080} fill={D.stage} opacity={veil} />}
@@ -733,14 +744,17 @@ const STORY_CHAPTERS = [
 /** Chapter starts in song (player) seconds. */
 export const CHAPTERS = STORY_CHAPTERS.map((c) => ({ ...c, start: songT(c.start) }))
 
+/** The Alerts nav item on screen at the moment Ink clicks it. */
+const NAV_ALERTS = () => ptS(camN(N0 + 1.8 - N0), WIN.x + 110, WIN.y + 200 + 58)
 const cursorKeys = (): [number, number, number][] => { const sb = SUG_BTN(); return [
   [2.25, 1320, 820], [2.8, 1000, 526], [3.1, 1010, 540], [3.6, 1320, 820],
   [8.8, 1500, 920], [9.25, HERO_R.cx + sb.x, HERO_R.cy + sb.y], [9.6, HERO_R.cx + sb.x + 8, HERO_R.cy + sb.y + 8], [10.0, 1450, 880],
+  [N0 + 1.0, 900, 820], [N0 + 1.7, NAV_ALERTS()[0], NAV_ALERTS()[1]], [N0 + 2.0, NAV_ALERTS()[0] + 8, NAV_ALERTS()[1] + 6], [N0 + 2.4, 760, 640],
   [M0 + 1.0, 900, 820], [M0 + 1.75, 390, 273], [M0 + 2.0, 400, 285], [M0 + 2.4, 800, 700],
 ] }
-// No cursor or thumb at night: nobody is awake, and nobody needs to be.
-const CURSOR_ON: [number, number, boolean][] = [[2.25, 3.6, false], [8.8, 10.0, false], [M0 + 1.0, M0 + 2.4, false]]
-const PRESSES = [2.9, 9.35, M0 + 1.85]
+// At night the only pointer is Ink's own (lavender, name-tagged): nobody is awake, and nobody needs to be.
+const CURSOR_ON: [number, number, boolean, boolean?][] = [[2.25, 3.6, false], [8.8, 10.0, false], [N0 + 1.0, N0 + 2.4, false, true], [M0 + 1.0, M0 + 2.4, false]]
+const PRESSES = [2.9, 9.35, N0 + 1.8, M0 + 1.85]
 
 /** `t` is song time; everything below runs on story time. */
 export function StoryStage({ t: song, calm }: { t: number; calm: boolean }) {
@@ -767,7 +781,7 @@ export function StoryStage({ t: song, calm }: { t: number; calm: boolean }) {
   return (
     <g>
       {body}
-      {on && <Cursor finger={on[2]} x={cx} y={cy} press={pz !== undefined ? pr(t, pz, pz + 0.3) : 0} o={Math.min(pr(t, on[0], on[0] + 0.2), 1 - pr(t, on[1] - 0.2, on[1]))} />}
+      {on && <Cursor finger={on[2]} agent={on[3]} x={cx} y={cy} press={pz !== undefined ? pr(t, pz, pz + 0.3) : 0} o={Math.min(pr(t, on[0], on[0] + 0.2), 1 - pr(t, on[1] - 0.2, on[1]))} />}
     </g>
   )
 }

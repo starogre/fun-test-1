@@ -503,3 +503,9 @@ The "Revoked by Ink" pill now glides to the phone (0.95 s ease-in-out on a sligh
 ## Timing lock
 
 The overall timing is fixed to the music. Fixes are made *inside* existing beats only. Never move: the sync pins (bar 8, bar 15, bar 18, bar 24), the nightfall and dawn inks, the end-card pop on the bar-24 hit, or anything after it (the wordmark, the fierce pose, the jet, the black plume, the length).
+
+## Revision 14
+
+- **Scan → 3D Ink.** The spinner is gone. On press, the Scan pill folds into its own octo icon, small 3D Ink pops out of that spot, pulses like a jellyfish over the assembling desktop while it thinks, then swims into the briefing card (tracking the camera) and hands off to the 2D avatar there.
+- **Ink clicks Alerts.** At night a lavender agent cursor tagged "Ink" clicks Alerts; the nav highlight springs down and the Overview slides out as Alerts slides in. It is Ink's pointer, not a person's, so nobody is awake at 3am.
+- Both fit inside existing beats; timing lock respected.

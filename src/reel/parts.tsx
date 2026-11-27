@@ -67,13 +67,15 @@ export function Window({ P, active, children, chromeO = 1 }: { P: Pal; active: n
         <rect x={WIN.x + 24} y={WIN.y + 112} width={226} height={52} rx={26} fill="none" stroke={P.line} strokeWidth={1.5} />
         <IconAt name="search" x={WIN.x + 54} y={WIN.y + 138} size={20} color={P.fg3} />
         <Tx x={WIN.x + 76} y={WIN.y + 145} size={19} fill={P.fg3}>Search or ask Ink</Tx>
+        {/* Active blob: `active` can be fractional, so the highlight slides between items. */}
+        <rect x={WIN.x + 24} y={WIN.y + 200 + active * 58 - 26} width={226} height={52} rx={24} fill={P.sunken} stroke={P.line} />
         {nav.map(([label, icon], i) => {
           const y = WIN.y + 200 + i * 58
+          const on = i === Math.round(active)
           return (
             <g key={label}>
-              {i === active && <rect x={WIN.x + 24} y={y - 26} width={226} height={52} rx={24} fill={P.sunken} stroke={P.line} />}
-              <IconAt name={icon} x={WIN.x + 56} y={y} size={22} color={i === active ? P.pri : P.fg3} />
-              <Tx x={WIN.x + 82} y={y + 7} size={20} w={560} fill={i === active ? P.fg : P.fg3}>{label}</Tx>
+              <IconAt name={icon} x={WIN.x + 56} y={y} size={22} color={on ? P.pri : P.fg3} />
+              <Tx x={WIN.x + 82} y={y + 7} size={20} w={560} fill={on ? P.fg : P.fg3}>{label}</Tx>
               {label === 'Alerts' && <Tx x={WIN.x + 230} y={y + 7} size={18} anchor="end" fill={P.fg3}>2</Tx>}
             </g>
           )
@@ -96,7 +98,7 @@ const briefL2 = '107 laptops have no agent.'
 
 // Dashboard cards share one inset (28) on every side.
 const IN = 28
-function Briefing({ P, typeP = 1, press = 0, lines = [briefL1, briefL2], cta = 'Fix it', link = 'Show the list' }: { P: Pal; typeP?: number; press?: number; lines?: [string, string]; cta?: string; link?: string }) {
+function Briefing({ P, typeP = 1, press = 0, lines = [briefL1, briefL2], cta = 'Fix it', link = 'Show the list', inkO = 1 }: { P: Pal; typeP?: number; press?: number; lines?: [string, string]; cta?: string; link?: string; inkO?: number }) {
   const [l1, l2] = lines
   const { x, y, w, h } = BRIEF
   const n = Math.round((l1.length + l2.length) * typeP)
@@ -107,7 +109,7 @@ function Briefing({ P, typeP = 1, press = 0, lines = [briefL1, briefL2], cta = '
   return (
     <g>
       <Card x={x} y={y} w={w} h={h} P={P} fill={P.secSoft} />
-      <Octo x={x + IN + av / 2} y={y + IN + av / 2} size={av} />
+      {inkO > 0 && <g opacity={inkO}><Octo x={x + IN + av / 2} y={y + IN + av / 2} size={av} /></g>}
       <Tx x={X} y={b1} size={26} fill={P.fg}>{l1.slice(0, n)}</Tx>
       <Tx x={X} y={b1 + 36} size={26} fill={P.fg}>{l2.slice(0, Math.max(0, n - l1.length))}</Tx>
       <Btn x={X} y={by} w={bw} h={48} size={20} label={cta} P={P} primary press={press} />
@@ -237,12 +239,13 @@ function Pop({ a, d, box, children }: { a: number; d: number; box: { x: number; 
 }
 
 /** `appear` 0→1 pops the widgets in around the briefing card (which is always present). */
-export function Overview({ P, typeP = 1, kpiN = 92, draw = 1, barsP = 1, tip = 0, press = 0, hideKpi2 = false, appear = 1, coverage = '95%', hideKpi1 = false, lines, cta, link }: { P: Pal; typeP?: number; kpiN?: number; draw?: number; barsP?: number; tip?: number; press?: number; hideKpi2?: boolean; appear?: number; coverage?: string; hideKpi1?: boolean; lines?: [string, string]; cta?: string; link?: string }) {
+export function Overview({ P, typeP = 1, kpiN = 92, draw = 1, barsP = 1, tip = 0, press = 0, hideKpi2 = false, appear = 1, coverage = '95%', hideKpi1 = false, lines, cta, link, inkO = 1, nav = 0, out = 0 }: { P: Pal; typeP?: number; kpiN?: number; draw?: number; barsP?: number; tip?: number; press?: number; hideKpi2?: boolean; appear?: number; coverage?: string; hideKpi1?: boolean; lines?: [string, string]; cta?: string; link?: string; inkO?: number; nav?: number; out?: number }) {
   const B1 = { x: CX0, y: 870, w: 302, h: 200 }, B2 = { x: 773, y: 870, w: 302, h: 200 }
   return (
-    <Window P={P} active={0} chromeO={cl(appear * 2.5)}>
+    <Window P={P} active={nav} chromeO={cl(appear * 2.5)}>
+      <g opacity={1 - out} transform={`translate(${-70 * out} 0)`}>
       <g opacity={cl(appear * 3 - 0.3)}><Tx x={CX0} y={WIN.y + 82} size={44} w={660} fill={P.fg} ls={-0.8}>Overview</Tx></g>
-      <Briefing P={P} typeP={typeP} press={press} lines={lines} cta={cta} link={link} />
+      <Briefing P={P} typeP={typeP} press={press} lines={lines} cta={cta} link={link} inkO={inkO} />
       {hideKpi1 ? (
         <rect x={KPI1.x} y={KPI1.y} width={KPI1.w} height={KPI1.h} rx={28} fill="none" stroke={P.lineS} strokeWidth={2} strokeDasharray="8 8" />
       ) : (
@@ -253,6 +256,7 @@ export function Overview({ P, typeP = 1, kpiN = 92, draw = 1, barsP = 1, tip = 0
       <Pop a={appear} d={0.32} box={ACT}><Activity P={P} /></Pop>
       <Pop a={appear} d={0.4} box={B1}><Kpi P={P} box={B1} value="38m" label="Time to contain" delta="↓ 11%" series={metrics.mttr.series} /></Pop>
       <Pop a={appear} d={0.46} box={B2}><Kpi P={P} box={B2} value="15" label="Open alerts" delta="↓ 25%" series={metrics.open.series} /></Pop>
+      </g>
     </Window>
   )
 }

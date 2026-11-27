@@ -140,8 +140,23 @@ export function Btn({ x, y, w, h = 56, label, doneLabel = 'Approved', P, primary
 export const btnW = (label: string, size = 22, padX = 28, alt?: string) => Math.max(textW(label, size, 600), alt ? textW(alt, size, 600) + size * 1.3 : 0) + padX * 2
 
 /** Pointer with a press ripple. `press` 0..1 animates one click. */
-export function Cursor({ x, y, press = 0, o = 1, finger }: { x: number; y: number; press?: number; o?: number; finger?: boolean }) {
+export function Cursor({ x, y, press = 0, o = 1, finger, agent }: { x: number; y: number; press?: number; o?: number; finger?: boolean; agent?: boolean }) {
   const ring = press > 0 && press < 1
+  if (agent) {
+    // Ink's own pointer: lavender arrow + "Ink" name tag, so it never reads as a person at 3am.
+    const s = 1 - 0.12 * Math.sin(Math.PI * press)
+    return (
+      <g opacity={o} style={{ pointerEvents: 'none' }}>
+        {ring && <circle cx={x} cy={y} r={14 + 40 * eOut(press)} fill="none" stroke={LAV} strokeWidth={3} opacity={1 - press} />}
+        <g transform={`translate(${x} ${y}) scale(${s})`}>
+          <path d="M0 0L0 34L9 26L16 41L23 38L16 23L28 23Z" fill={LAV} stroke="#14102a" strokeWidth={2.5} strokeLinejoin="round" />
+          <rect x={22} y={36} width={78} height={40} rx={20} fill={LAV} />
+          <Octo x={44} y={56} size={26} animate={false} />
+          <Tx x={62} y={56 + 7} size={20} w={650} fill="#14102a">Ink</Tx>
+        </g>
+      </g>
+    )
+  }
   return (
     <g opacity={o} style={{ pointerEvents: 'none' }}>
       {ring && <circle cx={x} cy={y} r={14 + 40 * eOut(press)} fill="none" stroke="#fff" strokeWidth={3} opacity={1 - press} />}
