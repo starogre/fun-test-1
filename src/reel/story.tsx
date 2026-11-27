@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react'
 import { Icon } from '../components/Icon'
 import {
-  Blobs, Btn, Cursor, DARK, Glyph, LIGHT, Octo, Tx, btnW, bloomBlobs, camAt, camT, cl, eBack, eIn, eIO, eOut, inkEdge, kf, lerp, pr, type Cam, type Pal,
+  Avatar, Blobs, Btn, Cursor, DARK, Glyph, LIGHT, Octo, Tx, btnW, bloomBlobs, camAt, camT, cl, eBack, eIn, eIO, eOut, inkEdge, kf, lerp, pr, type Cam, type Pal,
 } from './kit'
 import { capTop, mid, SP, textW } from './measure'
-import { BRIEF, FloodRow, PHONE_BTN, KPI1, Overview, Phone, PhoneDetail, WIN, Window, flood, survivorY, survivors } from './parts'
+import { BRIEF, FloodRow, PHONE_BTN, PHONE_DONE, KPI1, Overview, Phone, PhoneDetail, WIN, Window, flood, survivorY, survivors } from './parts'
 
 /*
  * Story: a day → night → dawn loop on the real product.
@@ -192,12 +192,13 @@ const kpiMini = (v: string): Layer => () => (
   </g>
 )
 const lyKpi78 = kpiMini('78%')
-const lyKpi95 = kpiMini('95%')
+// Flies back to its slot counting up: the fix is what moves the number.
+const lyKpiUp: Layer = (t) => kpiMini(`${Math.round(lerp(78, 95, eOut(pr(t, 0.1, 0.7))))}%`)(t)
 
 // Coverage: header row (label + chip) / big number + goal / bar, inset 48.
 const COV = { w: 880, h: 322 }
 const lyCoverage: Layer = (t) => {
-  const v = lerp(78, 95, eOut(pr(t, 0.45, 1.5)))
+  const v = 78
   const L = -COV.w / 2 + PAD, R = COV.w / 2 - PAD, T = -COV.h / 2 + PAD, B = COV.h / 2 - PAD
   const headH = 48, hc = T + headH / 2
   const num = T + headH + 28 + capTop(130)
@@ -210,17 +211,17 @@ const lyCoverage: Layer = (t) => {
       <rect x={L} y={B - 20} width={barW} height={20} rx={10} fill={Lt.sunken} />
       <rect x={L} y={B - 20} width={barW * (v / 100)} height={20} rx={10} fill={Lt.pri} />
       <rect x={L + barW * 0.95 - 2} y={B - 30} width={4} height={40} rx={2} fill={Lt.fg} />
-      <Snap t={t} at={1.5} x={R - pillW('+107 laptops', 22) / 2} y={hc}>
-        <Pill x={R} y={T} h={headH} anchor="end" size={22} label="+107 laptops" fill={Lt.secSoft} color={Lt.sec} />
+      <Snap t={t} at={0.9} x={R - pillW('107 unprotected', 22) / 2} y={hc}>
+        <Pill x={R} y={T} h={headH} anchor="end" size={22} label="107 unprotected" fill={Lt.secSoft} color={Lt.sec} />
       </Snap>
     </g>
   )
 }
 
 // Ink suggestion: avatar | text column (2 lines, caption, buttons), inset 48.
-const SUG = { avatar: 88, size: 34, lineH: 46, btn: 26, btnH: 64, lines: ['svc-backup-old was switched back on', 'from an unmanaged laptop.'] }
+const SUG = { avatar: 88, size: 34, lineH: 46, btn: 26, btnH: 64, lines: ['107 laptops have no endpoint agent.', 'All are in Intune, so I can push it.'], act: 'Deploy agent', done: 'Deploying', alt: 'See the 107' }
 const sugSize = () => {
-  const btnRow = btnW('Disable account', SUG.btn, 30, 'Disabled') + SP.sm + pillW('Ask Jonah', SUG.btn, 30)
+  const btnRow = btnW(SUG.act, SUG.btn, 30, SUG.done) + SP.sm + pillW(SUG.alt, SUG.btn, 30)
   const col = Math.max(...SUG.lines.map((l) => textW(l, SUG.size)), btnRow)
   const content = capTop(SUG.size) + SUG.lineH + 40 + SP.lg + SUG.btnH
   return { w: PAD * 2 + SUG.avatar + SP.lg + col, h: Math.round(PAD * 2 + content) }
@@ -232,20 +233,20 @@ const lySuggest: Layer = (t) => {
   const L = -w / 2 + PAD, T = -h / 2 + PAD
   const X = L + SUG.avatar + SP.lg
   const b1 = T + capTop(SUG.size), b2 = b1 + SUG.lineH, b3 = b2 + 40, bt = b3 + SP.lg
-  const w1 = btnW('Disable account', SUG.btn, 30, 'Disabled')
+  const w1 = btnW(SUG.act, SUG.btn, 30, SUG.done)
   return (
     <g>
       <rect x={-w / 2} y={-h / 2} width={w} height={h} fill={Lt.secSoft} />
       <Octo x={L + SUG.avatar / 2} y={T + SUG.avatar / 2} size={SUG.avatar} />
       <Tx x={X} y={b1} size={SUG.size} fill={Lt.fg}>{SUG.lines[0]}</Tx>
       <Tx x={X} y={b2} size={SUG.size} fill={Lt.fg}>{SUG.lines[1]}</Tx>
-      <Tx x={X} y={b3} size={24} w={600} fill={Lt.sec}>Ink suggests</Tx>
-      <Btn x={X} y={bt} w={w1} h={SUG.btnH} size={SUG.btn} label="Disable account" doneLabel="Disabled" P={Lt} primary press={pz} done={done} />
-      <Pill x={X + w1 + SP.sm} y={bt} h={SUG.btnH} size={SUG.btn} padX={30} label="Ask Jonah" fill="none" stroke={Lt.lineS} color={Lt.fg} />
+      <Tx x={X} y={b3} size={24} w={600} fill={Lt.sec}>Ink suggests · undo anytime</Tx>
+      <Btn x={X} y={bt} w={w1} h={SUG.btnH} size={SUG.btn} label={SUG.act} doneLabel={SUG.done} P={Lt} primary press={pz} done={done} />
+      <Pill x={X + w1 + SP.sm} y={bt} h={SUG.btnH} size={SUG.btn} padX={30} label={SUG.alt} fill="none" stroke={Lt.lineS} color={Lt.fg} />
     </g>
   )
 }
-export const SUG_BTN = () => { const { w, h } = sugSize(); return { x: -w / 2 + PAD + SUG.avatar + SP.lg + btnW('Disable account', SUG.btn, 30, 'Disabled') / 2, y: -h / 2 + PAD + capTop(SUG.size) + SUG.lineH + 40 + SP.lg + SUG.btnH / 2 } }
+export const SUG_BTN = () => { const { w, h } = sugSize(); return { x: -w / 2 + PAD + SUG.avatar + SP.lg + btnW(SUG.act, SUG.btn, 30, SUG.done) / 2, y: -h / 2 + PAD + capTop(SUG.size) + SUG.lineH + 40 + SP.lg + SUG.btnH / 2 } }
 
 const lyRow: Layer = () => (
   <g>
@@ -304,19 +305,36 @@ const lyMap: Layer = (t) => {
       {Array.from({ length: 13 * 5 }).map((_, i) => <circle key={i} cx={-318 + (i % 13) * 53} cy={-120 + Math.floor(i / 13) * 52} r={2.6} fill={D.lineS} />)}
       <path d={d} fill="none" stroke={D.fg} strokeWidth={5} strokeLinecap="round" pathLength={1000} strokeDasharray={`${1000 * arc} 1000`} />
       <circle cx={a.x} cy={a.y} r={11} fill={D.fg} />
-      <Tx x={a.x} y={a.y + 24 + capTop(22)} size={22} anchor="middle" fill={D.fg2}>Rotterdam 13:05</Tx>
+      <Tx x={a.x} y={a.y + 24 + capTop(22)} size={22} anchor="middle" fill={D.fg2}>Rotterdam 03:06</Tx>
       <Snap t={t} at={0.9} x={b.x} y={b.y}>
         <circle cx={b.x} cy={b.y} r={11} fill={D.pri} />
-        <Tx x={b.x} y={b.y + 24 + capTop(22)} size={22} anchor="middle" fill={D.fg2}>Lagos 13:09</Tx>
+        <Tx x={b.x} y={b.y + 24 + capTop(22)} size={22} anchor="middle" fill={D.fg2}>Lagos 03:10</Tx>
       </Snap>
       <Snap t={t} at={1.05} x={-180} y={B - 14}><Tx x={L} y={B - 4} size={38} w={700} fill={D.fg}>4 min · 4,750 km</Tx></Snap>
     </g>
   )
 }
 
+// Respond: Ink presses its own button (a pre-approved containment playbook), the SOC co-signs,
+// and the done state flies to Maya's phone as a silent record, not a 3am approval.
 const REV = { size: 42, padX: 56, h: 120 }
 const revSize = () => ({ w: textW('Revoke all sessions', REV.size, 650) + REV.padX * 2, h: REV.h })
 const lyRevoke: Layer = () => <Tx x={0} y={mid(REV.size)} size={REV.size} w={650} anchor="middle" fill={D.onPri}>Revoke all sessions</Tx>
+/** Done state, drawn like the phone's done Btn (check + label centred as one group). */
+const lyRevoked: Layer = () => {
+  const ck = REV.size * 0.85, gap = REV.size * 0.45
+  const x0 = -(ck + gap + textW(PHONE_DONE, REV.size, 600)) / 2
+  return (
+    <g>
+      <path d={`M${x0} 0l${ck * 0.36} ${ck * 0.36} ${ck * 0.64} ${-ck * 0.7}`} fill="none" stroke={D.fg2} strokeWidth={REV.size * 0.13} strokeLinecap="round" strokeLinejoin="round" />
+      <Tx x={x0 + ck + gap} y={mid(REV.size)} size={REV.size} w={600} fill={D.fg2}>{PHONE_DONE}</Tx>
+    </g>
+  )
+}
+const doneSize = () => ({ w: textW(PHONE_DONE, REV.size, 600) + REV.size * 1.3 + REV.padX * 2, h: REV.h })
+/** dw at the phone slot so the label lands at exactly the phone button's 20px type. */
+const DONE_DW = () => BTN_SLOT.w * (REV.size / (20 * PH_S))
+const SOC_CHIP = 'Checked by Priya · Inkwell SOC'
 const lySearch: Layer = () => (
   <g style={{ color: Lt.fg3 }}>
     <g transform={`translate(${-113 + 16} -10)`}><Icon name="search" size={20} /></g>
@@ -326,7 +344,7 @@ const lySearch: Layer = () => (
 
 // Ask Ink chat: header / divider / user bubble (right) / Ink row (avatar + bubble) / actions / input. Inset 32.
 const CHAT = { w: 900, pad: SP.xl }
-const chatAnswer = ['43 alerts overnight. I closed 41.', 'Two needed you: m.chen’s sessions were', 'revoked at 03:14, and you approved it.', 'The invoices bucket is private again.']
+const chatAnswer = ['43 alerts overnight: 41 closed, 2 contained.', 'I revoked m.chen’s sessions at 03:12 and', 're-locked the invoices bucket at 03:20.', 'Priya on our SOC checked both. Nothing', 'needs you, and either can be undone.']
 /** Chat height from its parts: header, divider, user bubble, Ink bubble, actions, input. */
 const chatSize = () => {
   const user = bubbleSize(['what happened overnight?'], 22, 0, 16), ink = bubbleSize(chatAnswer, 24, 34, 20)
@@ -366,7 +384,7 @@ const lyChat: Layer = (t) => {
       )}
       <Snap t={t} at={3.7} x={ix + 120} y={aTop + 24}>
         <Pill x={ix} y={aTop} h={48} size={21} padX={22} label="Open report" fill={Lt.pri} color={Lt.onPri} />
-        <Pill x={ix + pillW('Open report', 21, 22) + SP.sm} y={aTop} h={48} size={21} padX={22} label="Undo revoke" fill="none" stroke={Lt.lineS} color={Lt.fg} />
+        <Pill x={ix + pillW('Open report', 21, 22) + SP.sm} y={aTop} h={48} size={21} padX={22} label="Undo…" fill="none" stroke={Lt.lineS} color={Lt.fg} />
       </Snap>
       <rect x={L} y={B - inH} width={R - L} height={inH} rx={inH / 2} fill={Lt.sunken} />
       <Tx x={L + SP.lg} y={B - inH / 2 + mid(24)} size={24} fill={sent ? Lt.fg3 : Lt.fg}>{sent ? 'Ask a follow-up' : typed(q, pr(t, 0.3, 1.3))}</Tx>
@@ -407,7 +425,7 @@ function Day({ t }: { t: number }) {
           { at: 6.0, jump: true, cx: KPI_SLOT.x + KPI_SLOT.w / 2, cy: KPI_SLOT.y + KPI_SLOT.h / 2, w: KPI_SLOT.w, h: KPI_SLOT.h, r: 24, fill: Lt.surface, L: lyKpi78, dw: 302 },
           { at: 6.25, ...HERO_R, ...COV, r: 44, fill: Lt.surface, L: lyCoverage, dw: COV.w },
           { at: 8.5, ...HERO_R, ...sugSize(), r: 44, fill: Lt.secSoft, L: lySuggest, dw: sugSize().w },
-          { at: 10.0, cx: KPI_SLOT.x + KPI_SLOT.w / 2, cy: KPI_SLOT.y + KPI_SLOT.h / 2, w: KPI_SLOT.w, h: KPI_SLOT.h, r: 24, fill: Lt.surface, L: lyKpi95, dw: 302 },
+          { at: 10.0, cx: KPI_SLOT.x + KPI_SLOT.w / 2, cy: KPI_SLOT.y + KPI_SLOT.h / 2, w: KPI_SLOT.w, h: KPI_SLOT.h, r: 24, fill: Lt.surface, L: lyKpiUp, dw: 302 },
           { at: 10.75, hide: true },
         ]}
       />
@@ -471,7 +489,7 @@ function AlertsView({ n }: { n: number }) {
   return (
     <g>
       <Tx x={480} y={620} size={230} w={700} fill={P.fg} ls={-8}>{count}</Tx>
-      <Tx x={488} y={690} size={36} fill={n > 5.3 ? P.fg : P.fg2}>{n > 5.3 ? 'need a human' : 'alerts tonight'}</Tx>
+      <Tx x={488} y={690} size={36} fill={n > 5.3 ? P.fg : P.fg2}>{n > 5.3 ? 'to contain' : 'alerts tonight'}</Tx>
       <clipPath id="rowsClip"><rect x={860} y={120} width={880} height={860} /></clipPath>
       <g clipPath="url(#rowsClip)">
         {(!tri || sweep < 1) && rows(false)}
@@ -496,8 +514,7 @@ function Night({ n }: { n: number }) {
   const alerts = n >= 2.0
   const veil = 0.88 * pr(n, 6.8, 7.3)
   const phoneIn = spring(pr(n, 11.2, 11.9) / 1)
-  const landed = n >= 12.75
-  const tap = pr(n, 13.4, 13.65)
+  const landed = n >= 13.0
   return (
     <g>
       <rect width={1920} height={1080} fill={D.stage} />
@@ -505,14 +522,14 @@ function Night({ n }: { n: number }) {
         {alerts ? (
           <Window P={D} active={1}><AlertsView n={n} /></Window>
         ) : (
-          <Overview P={D} coverage="95%" lines={['All quiet. 2,442 assets,', 'one octopus on the night shift.']} />
+          <Overview P={D} coverage="95%" lines={['On watch: 2,442 assets,', 'one octopus on the night shift.']} cta="Open alerts" link="What did you close?" />
         )}
       </g>
       {veil > 0 && <rect width={1920} height={1080} fill={D.stage} opacity={veil} />}
       {n > 11.1 && (
         <g transform={`translate(${(1 - phoneIn) * 760} 0)`}>
           <Phone P={D} x={PH_X} y={PH_Y} s={PH_S}>
-            <PhoneDetail P={D} o={1} press={tap} done={n > 13.55} toast={pr(n, 13.75, 14.1)} hideBtn={!landed} />
+            <PhoneDetail P={D} o={1} toast={pr(n, 13.4, 13.75)} hideBtn={!landed} />
           </Phone>
         </g>
       )}
@@ -523,15 +540,31 @@ function Night({ n }: { n: number }) {
           { at: 6.85, ...HERO_L, ...readSize(), r: 44, fill: D.secSoft, L: lyRead, dw: readSize().w },
           { at: 9.4, ...HERO_L, w: MAP.w, h: MAP.h, r: 44, fill: D.surface, L: lyMap, dw: MAP.w },
           { at: 11.0, cx: 860, cy: 600, ...revSize(), r: 60, fill: D.pri, L: lyRevoke, dw: revSize().w },
-          { at: 12.1, cx: BTN_SLOT.x + BTN_SLOT.w / 2, cy: BTN_SLOT.y + BTN_SLOT.h / 2, w: BTN_SLOT.w, h: BTN_SLOT.h, r: BTN_SLOT.h / 2, fill: D.pri, L: lyRevoke, dw: revSize().w },
-          { at: 12.75, hide: true },
+          { at: 11.5, cx: 860, cy: 600, ...doneSize(), r: 60, fill: D.sunken, L: lyRevoked, dw: doneSize().w },
+          { at: 12.4, cx: BTN_SLOT.x + BTN_SLOT.w / 2, cy: BTN_SLOT.y + BTN_SLOT.h / 2, w: BTN_SLOT.w, h: BTN_SLOT.h, r: BTN_SLOT.h / 2, fill: D.sunken, L: lyRevoked, dw: DONE_DW() },
+          { at: 13.0, hide: true },
         ]}
+        presses={[11.38]}
         shadow={0.4}
       />
-      <Cap t={n} a={0.5} b={2.2} x={ptS(cam, WIN.x, 0)[0]} y={1012} size={44} inline title="Detect" line="03:12 · Ink is on the night shift." P={D} />
+      {/* The managed part of MDR: a human analyst co-signs Ink's containment. */}
+      {n > 11.6 && n < 12.5 && (() => {
+        const cw = 48 + SP.sm + textW(SOC_CHIP, 24, 500) + 2 * SP.md, ch = 64
+        const x = 860 - cw / 2, y = 600 + REV.h / 2 + SP.lg
+        return (
+          <g opacity={1 - pr(n, 12.25, 12.45)}>
+            <Snap t={n} at={11.65} x={860} y={y + ch / 2}>
+              <rect x={x} y={y} width={cw} height={ch} rx={ch / 2} fill={D.surface} stroke={D.lineS} strokeWidth={1.5} />
+              <Avatar x={x + SP.md + 24} y={y + ch / 2} r={24} P={D} label="PR" />
+              <Tx x={x + SP.md + 48 + SP.sm} y={y + ch / 2 + mid(24)} size={24} fill={D.fg}>{SOC_CHIP}</Tx>
+            </Snap>
+          </g>
+        )
+      })()}
+      <Cap t={n} a={0.5} b={2.2} x={ptS(cam, WIN.x, 0)[0]} y={1012} size={44} inline title="Detect" line="03:10 · Ink is on the night shift." P={D} />
       <Cap t={n} a={7.3} b={9.35} x={1300} y={470} title="Detect" line="AI that shows its work." P={D} />
       <Cap t={n} a={9.45} b={10.95} x={1300} y={470} title="Detect" line="Impossible travel, in one look." P={D} />
-      <Cap t={n} a={11.9} b={15.6} x={130} y={900} title="Respond" line="Approve from anywhere." P={D} />
+      <Cap t={n} a={11.9} b={15.6} x={130} y={900} title="Respond" line="Contained in 2 minutes. You slept." P={D} />
     </g>
   )
 }
@@ -549,7 +582,7 @@ function Morning({ m }: { m: number }) {
     <g>
       <rect width={1920} height={1080} fill={Lt.stage} />
       <g transform={camT(cam)}>
-        <Overview P={Lt} coverage="95%" lines={['Morning, Maya. I closed 41 overnight;', 'one needed you and you approved it.']} />
+        <Overview P={Lt} coverage="95%" lines={['Morning, Maya. Nothing needs you.', '2 contained overnight, both undoable.']} cta="Open report" link="What did you close?" />
       </g>
       {veil > 0 && <rect width={1920} height={1080} fill={Lt.stage} opacity={veil} />}
       <Hero
@@ -647,10 +680,10 @@ export const SONG_URL = 'reel/inky-octopus.mp3'
 export const DURATION = songT(STORY_END)
 
 const STORY_CHAPTERS = [
-  { id: 'preempt', label: 'Pre-empt', start: 0, desc: 'Day. Ink scans for gaps; the desktop assembles; the coverage widget lifts out, Ink fixes it, and it flies back.' },
-  { id: 'detect', label: 'Detect', start: N0, desc: 'Nightfall at 03:12. Alerts flood the desktop; Ink closes 41 of 43; an alert lifts out into Ink’s explanation and the sign-in map.' },
-  { id: 'respond', label: 'Respond', start: N0 + 10.8, desc: 'The fix becomes a Revoke button that flies into the phone, where it is approved.' },
-  { id: 'morning', label: 'Ask Ink', start: M0, desc: 'Dawn. Ask Ink unfolds from the search box and summarises the night.' },
+  { id: 'preempt', label: 'Pre-empt', start: 0, desc: 'Day. Ink scans for gaps and finds 107 laptops without the endpoint agent. You approve the deploy; coverage climbs to 95%.' },
+  { id: 'detect', label: 'Detect', start: N0, desc: 'Nightfall, 03:10. 43 alerts flood in; Ink closes 41. The account takeover on m.chen lifts out into Ink’s evidence and the sign-in map.' },
+  { id: 'respond', label: 'Respond', start: N0 + 10.8, desc: 'Ink revokes the sessions itself at 03:12, a SOC analyst confirms, and the record lands silently on Maya’s phone with Undo.' },
+  { id: 'morning', label: 'Ask Ink', start: M0, desc: 'Dawn. Ask Ink unfolds from the search box: 41 closed, 2 contained, nothing needs you.' },
   { id: 'end', label: 'End card', start: M0 + 7.9, desc: 'inkwell. Black Hat USA, booth 2417.' },
 ]
 /** Chapter starts in song (player) seconds. */
@@ -659,12 +692,11 @@ export const CHAPTERS = STORY_CHAPTERS.map((c) => ({ ...c, start: songT(c.start)
 const cursorKeys = (): [number, number, number][] => { const sb = SUG_BTN(); return [
   [2.25, 1320, 820], [2.8, 1000, 526], [3.1, 1010, 540], [3.6, 1320, 820],
   [8.8, 1500, 920], [9.25, HERO_R.cx + sb.x, HERO_R.cy + sb.y], [9.6, HERO_R.cx + sb.x + 8, HERO_R.cy + sb.y + 8], [10.0, 1450, 880],
-  [N0 + 1.0, 900, 820], [N0 + 1.7, 375, 377], [N0 + 2.0, 385, 385], [N0 + 2.4, 700, 700],
-  [N0 + 12.8, 1500, 900], [N0 + 13.3, BTN_SLOT.x + BTN_SLOT.w / 2, BTN_SLOT.y + BTN_SLOT.h / 2], [N0 + 13.8, BTN_SLOT.x + BTN_SLOT.w / 2 + 8, BTN_SLOT.y + BTN_SLOT.h / 2 + 12], [N0 + 14.2, 1560, 900],
   [M0 + 1.0, 900, 820], [M0 + 1.75, 390, 273], [M0 + 2.0, 400, 285], [M0 + 2.4, 800, 700],
 ] }
-const CURSOR_ON: [number, number, boolean][] = [[2.25, 3.6, false], [8.8, 10.0, false], [N0 + 1.0, N0 + 2.4, false], [N0 + 12.8, N0 + 14.2, true], [M0 + 1.0, M0 + 2.4, false]]
-const PRESSES = [2.9, 9.35, N0 + 1.8, N0 + 13.4, M0 + 1.85]
+// No cursor or thumb at night: nobody is awake, and nobody needs to be.
+const CURSOR_ON: [number, number, boolean][] = [[2.25, 3.6, false], [8.8, 10.0, false], [M0 + 1.0, M0 + 2.4, false]]
+const PRESSES = [2.9, 9.35, M0 + 1.85]
 
 /** `t` is song time; everything below runs on story time. */
 export function StoryStage({ t: song, calm }: { t: number; calm: boolean }) {

@@ -90,27 +90,28 @@ export const KPI1 = { x: 1095, y: 210, w: 302, h: 200 }
 const KPI2 = { x: 1418, y: 210, w: 302, h: 200 }
 const CHART = { x: CX0, y: 430, w: 948, h: 420 }
 const ACT = { x: 1418, y: 430, w: 302, h: 420 }
-const briefL1 = 'Two criticals need a human.'
-const briefL2 = 'I handled the other 41 overnight.'
+// Day default: the scan just found the coverage gap (the night hasn't happened yet).
+const briefL1 = 'Coverage is under goal:'
+const briefL2 = '107 laptops have no agent.'
 
 // Dashboard cards share one inset (28) on every side.
 const IN = 28
-function Briefing({ P, typeP = 1, press = 0, lines = [briefL1, briefL2] }: { P: Pal; typeP?: number; press?: number; lines?: [string, string] }) {
+function Briefing({ P, typeP = 1, press = 0, lines = [briefL1, briefL2], cta = 'Fix it', link = 'Show the list' }: { P: Pal; typeP?: number; press?: number; lines?: [string, string]; cta?: string; link?: string }) {
   const [l1, l2] = lines
   const { x, y, w, h } = BRIEF
   const n = Math.round((l1.length + l2.length) * typeP)
   const av = 56, X = x + IN + av + 20
   const b1 = y + IN + capTop(26)
   const by = y + h - IN - 48
-  const bw = btnW('Review 2', 20, 22)
+  const bw = btnW(cta, 20, 22)
   return (
     <g>
       <Card x={x} y={y} w={w} h={h} P={P} fill={P.secSoft} />
       <Octo x={x + IN + av / 2} y={y + IN + av / 2} size={av} />
       <Tx x={X} y={b1} size={26} fill={P.fg}>{l1.slice(0, n)}</Tx>
       <Tx x={X} y={b1 + 36} size={26} fill={P.fg}>{l2.slice(0, Math.max(0, n - l1.length))}</Tx>
-      <Btn x={X} y={by} w={bw} h={48} size={20} label="Review 2" P={P} primary press={press} />
-      <Tx x={X + bw + 20} y={by + 24 + mid(20)} size={20} w={560} fill={P.fg}>What did you close?</Tx>
+      <Btn x={X} y={by} w={bw} h={48} size={20} label={cta} P={P} primary press={press} />
+      <Tx x={X + bw + 20} y={by + 24 + mid(20)} size={20} w={560} fill={P.fg}>{link}</Tx>
     </g>
   )
 }
@@ -236,12 +237,12 @@ function Pop({ a, d, box, children }: { a: number; d: number; box: { x: number; 
 }
 
 /** `appear` 0→1 pops the widgets in around the briefing card (which is always present). */
-export function Overview({ P, typeP = 1, kpiN = 92, draw = 1, barsP = 1, tip = 0, press = 0, hideKpi2 = false, appear = 1, coverage = '95%', hideKpi1 = false, lines }: { P: Pal; typeP?: number; kpiN?: number; draw?: number; barsP?: number; tip?: number; press?: number; hideKpi2?: boolean; appear?: number; coverage?: string; hideKpi1?: boolean; lines?: [string, string] }) {
+export function Overview({ P, typeP = 1, kpiN = 92, draw = 1, barsP = 1, tip = 0, press = 0, hideKpi2 = false, appear = 1, coverage = '95%', hideKpi1 = false, lines, cta, link }: { P: Pal; typeP?: number; kpiN?: number; draw?: number; barsP?: number; tip?: number; press?: number; hideKpi2?: boolean; appear?: number; coverage?: string; hideKpi1?: boolean; lines?: [string, string]; cta?: string; link?: string }) {
   const B1 = { x: CX0, y: 870, w: 302, h: 200 }, B2 = { x: 773, y: 870, w: 302, h: 200 }
   return (
     <Window P={P} active={0} chromeO={cl(appear * 2.5)}>
       <g opacity={cl(appear * 3 - 0.3)}><Tx x={CX0} y={WIN.y + 82} size={44} w={660} fill={P.fg} ls={-0.8}>Overview</Tx></g>
-      <Briefing P={P} typeP={typeP} press={press} lines={lines} />
+      <Briefing P={P} typeP={typeP} press={press} lines={lines} cta={cta} link={link} />
       {hideKpi1 ? (
         <rect x={KPI1.x} y={KPI1.y} width={KPI1.w} height={KPI1.h} rx={28} fill="none" stroke={P.lineS} strokeWidth={2} strokeDasharray="8 8" />
       ) : (
@@ -333,37 +334,42 @@ export function PhoneList({ P, tapCard = 0, contained = 0 }: { P: Pal; tapCard?:
   )
 }
 
-/** Phone detail screen: everything on a 20px gutter; the Ink box hugs its content. */
+/** Phone detail: the record of what Ink did, delivered silently at 03:13. Nothing to approve; Undo is
+ *  the only action. Everything on a 20px gutter; the Ink box hugs its content. */
 export const PHONE_BTN = { x: 20, y: 451, w: 350, h: 58 }
-export function PhoneDetail({ P, o, press, done, toast, hideBtn = false }: { P: Pal; o: number; press: number; done: boolean; toast: number; hideBtn?: boolean }) {
+export const PHONE_DONE = 'Revoked by Ink · 03:12'
+export function PhoneDetail({ P, o, toast, hideBtn = false }: { P: Pal; o: number; toast: number; hideBtn?: boolean }) {
   const G = 20, BX = 20, BW = 350, BY = 272, IP = 20, av = 44
   const TX = BX + IP + av + 12
   const l1 = BY + IP + capTop(18)
   const conf = l1 + 26 * 2 + 30
   const barY = conf + 12
   const boxH = barY + 8 + IP - BY
+  const mx = 352, my = 30
   return (
     <g opacity={o}>
+      <Tx x={34} y={36} size={16} w={640} fill={P.fg}>03:13</Tx>
+      {/* Do Not Disturb moon: the notification arrived silently. */}
+      <path d={`M${mx + 4} ${my - 8}a8 8 0 1 0 6 12a6.5 6.5 0 0 1 -6 -12z`} fill={P.fg2} />
       <g transform={`translate(${G} 56)`} style={{ color: P.fg }}><Icon name="arrowLeft" size={26} /></g>
       <Tx x={G} y={170} size={32} w={660} fill={P.fg} ls={-0.6}>Impossible travel</Tx>
       <Tx x={G} y={208} size={32} w={660} fill={P.fg} ls={-0.6}>for m.chen</Tx>
       <Glyph sev="critical" x={G + 6.5} y={240} s={13} fill={P.fg} />
-      <Tx x={G + 22} y={240 + mid(16)} size={16} w={620} fill={P.fg}>Critical · Open · 6m</Tx>
+      <Tx x={G + 22} y={240 + mid(16)} size={16} w={620} fill={P.fg}>Critical · Contained · 03:12</Tx>
       <rect x={BX} y={BY} width={BW} height={boxH} rx={24} fill={P.secSoft} />
       <Octo x={BX + IP + av / 2} y={BY + IP + av / 2} size={av} />
-      {['Rotterdam and Lagos sign-ins', '4 minutes apart. The Lagos', 'session used an old token.'].map((l, i) => (
+      {['Contained in 2 minutes.', 'Lagos used a stale token;', 'Priya (SOC) confirmed.'].map((l, i) => (
         <Tx key={l} x={TX} y={l1 + i * 26} size={18} fill={P.fg}>{l}</Tx>
       ))}
       <Tx x={TX} y={conf} size={15} w={620} fill={P.sec}>97% confidence</Tx>
       <rect x={TX} y={barY} width={BX + BW - IP - TX} height={8} rx={4} fill={P.sunken} />
       <rect x={TX} y={barY} width={(BX + BW - IP - TX) * 0.97} height={8} rx={4} fill={P.sec} />
-      {!hideBtn && <Btn x={PHONE_BTN.x} y={PHONE_BTN.y} w={PHONE_BTN.w} h={PHONE_BTN.h} size={20} label="Revoke all sessions" P={P} primary press={press} done={done} />}
-      <Btn x={PHONE_BTN.x} y={PHONE_BTN.y + PHONE_BTN.h + 12} w={PHONE_BTN.w} h={PHONE_BTN.h} size={20} label="Force MFA re-enroll" P={P} />
+      {!hideBtn && <Btn x={PHONE_BTN.x} y={PHONE_BTN.y} w={PHONE_BTN.w} h={PHONE_BTN.h} size={20} label={PHONE_DONE} doneLabel={PHONE_DONE} P={P} done />}
+      <Btn x={PHONE_BTN.x} y={PHONE_BTN.y + PHONE_BTN.h + 12} w={PHONE_BTN.w} h={PHONE_BTN.h} size={20} label="Undo" P={P} />
       {toast > 0 && (
         <g opacity={cl(toast * 3)} transform={`translate(0 ${(1 - eOut(cl(toast * 2))) * 30})`}>
           <rect x={G} y={694} width={350} height={56} rx={28} fill={P.inv} />
-          <Tx x={G + 24} y={694 + 28 + mid(17)} size={17} fill={P.onInv}>Sessions revoked</Tx>
-          <Tx x={G + 350 - 24} y={694 + 28 + mid(17)} size={17} w={700} anchor="end" fill={P.onInv}>Undo</Tx>
+          <Tx x={G + 175} y={694 + 28 + mid(17)} size={17} anchor="middle" fill={P.onInv}>Sent silently · nothing needs you</Tx>
         </g>
       )}
     </g>

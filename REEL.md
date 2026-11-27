@@ -452,3 +452,32 @@ use song time.
 rather than just smooth. The lift at bar 15 now coincides with the moment the reel turns from
 understanding to action. Ending on the drum drop-out gives the end card room to breathe; the
 pop is the last hit, and the jet and plume ride the reverb tail into black.
+
+## Revision 10 — the story an MDR buyer believes
+
+The principle: **AI-native means Ink acts, shows why, and lets you undo it. Nobody triages at 3am.**
+Choreography, beat timing and the music sync are unchanged; only content changed.
+
+**1. One consistent night.** The sign-ins are Rotterdam 03:06 and Lagos 03:10 (4 min apart, as Ink
+says), the night caption is 03:10, and Ink contains it at 03:12. That's 2 minutes, the stat the
+Respond caption now leads with. The counts agree everywhere: 43 alerts, 41 closed, 2 contained,
+nothing needs you. The day briefing no longer describes the night before it happens, and the night
+dashboard says "On watch", not "All quiet".
+
+**2. Pre-empt is the coverage gap.** The scan finds 107 laptops without the endpoint agent (78% vs
+a 95% goal). Ink suggests deploying through Intune ("undo anytime"); you approve it in daylight;
+the card flies back to the dashboard *counting up* to 95%, so the fix is what moves the number.
+The dormant-service-account story is gone, and with it the disabling of an account IT had just
+re-enabled.
+
+**3. Contained, not paged.** Ink presses its own Revoke button (a pre-approved containment
+playbook), then **"Checked by Priya · Inkwell SOC"** snaps in: the *managed* part of MDR, a human
+analyst co-signing. The done state ("✓ Revoked by Ink · 03:12") flies to Maya's phone, which is
+on Do Not Disturb at 03:13. The phone shows a record, not a request: why (stale token, 97%
+confidence, SOC confirmed) and a single **Undo**. The toast reads "Sent silently · nothing needs
+you". The night cursor and the thumb tap are gone, and the alert count now says "to contain",
+not "need a human".
+
+Morning: the briefing reads "Nothing needs you. 2 contained overnight, both undoable", and
+Ask Ink accounts for both criticals (m.chen at 03:12, the invoices bucket re-locked at 03:20, both
+checked by the SOC) with **Open report** and **Undo…**.
