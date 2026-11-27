@@ -195,6 +195,25 @@ const head = new THREE.Mesh(headGeo, skin);
 head.castShadow = true;
 body.add(head);
 
+// Belly: a squashed bulb under the head that fills the space between the tentacle roots, so
+// nothing shows through below the mouth when the arms flare out (fierce pose, jet). Deep
+// magenta where it meets the head, fading to the lavender underside.
+const bellyGeo = new THREE.SphereGeometry(1, 64, 40);
+{
+  const pos = bellyGeo.attributes.position, col = [], c = new THREE.Color();
+  for (let i = 0; i < pos.count; i++) {
+    const y = pos.getY(i);
+    c.copy(SKIN_LO).lerp(UNDER, 0.55 * THREE.MathUtils.smoothstep(-y, 0.2, 1.0));
+    col.push(c.r, c.g, c.b);
+  }
+  bellyGeo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+}
+const belly = new THREE.Mesh(bellyGeo, skin);
+belly.position.set(0, -0.72, 0.1);
+belly.scale.set(0.5, 0.38, 0.5);
+belly.castShadow = true;
+body.add(belly);
+
 /* ------------------------------------------------------------------ face */
 const EYE_R = 0.245;
 const white = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.1, clearcoat: 1, clearcoatRoughness: 0.05 });
@@ -574,6 +593,10 @@ function frame() {
   ink.rotation.x = p.lean;
   body.rotation.z = face.headTilt + 0.03 * Math.sin(T * 0.9) * amp;
   body.scale.set(p.sx, p.sy, p.sx);
+  // Belly only drops out as the arms flare (fierce); otherwise it tucks up inside the head.
+  const bf = THREE.MathUtils.smoothstep(p.f, 0.05, 0.6);
+  belly.position.set(0, lerp(-0.45, -0.72, bf), 0.1 * bf);
+  belly.scale.set(lerp(0.34, 0.5, bf), lerp(0.26, 0.38, bf), lerp(0.34, 0.5, bf));
 
   // Arms
   for (let a = 0; a < N_ARMS; a++) {
