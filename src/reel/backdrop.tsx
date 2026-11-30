@@ -163,3 +163,11 @@ export function Backdrop({ dark, opacity = 1 }: { dark: boolean; opacity?: numbe
     </g>
   )
 }
+
+/** For offline rendering: resolves once no backdrop frame is pending or in flight. */
+export function backdropSettled(): Promise<void> {
+  return new Promise((done) => {
+    const check = () => (Object.values(slots).some((s) => s.busy || s.want !== null) ? setTimeout(check, 4) : done())
+    check()
+  })
+}

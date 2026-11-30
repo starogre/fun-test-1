@@ -529,3 +529,16 @@ smeared up to 1080p, the way a PS2 put 480i on a TV.
 - `<Backdrop dark? opacity?>` replaces each scene's stage rect and its veil, so UI that fades out
   fades into the water, and the end card keeps the water behind 3D Ink.
 - Runs on song time (`SongT` context from `StoryStage`), so the kick stays on the beat. No timing changed.
+
+## Exporting an MP4
+
+`reel-render.html` (dev only, not in the build) draws a single 1920×1080 frame and exposes
+`window.__reel.set(songT)`, which resolves once the frame is fully drawn (sprites decoded, caustics
+frame on screen). `scripts/render-reel.cjs` steps it frame by frame in headless Chromium and pipes
+the PNGs into ffmpeg together with the song:
+
+    npx vite --port 5179 &
+    node scripts/render-reel.cjs exports/inkwell-reel.mp4 30
+
+Output: H.264 (yuv420p, CRF 17) + AAC 256k, `+faststart`, the reel's exact duration with a 0.6 s
+audio fade at the end. `exports/` is git-ignored.
